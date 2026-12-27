@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino's Number Adventure — Lesson 1 (1 to 10)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Tactile 3D number block */
+    .num-tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1 / 1;
+      border-radius: 1.25rem;
+      font-weight: 900;
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.12s ease;
+      background: linear-gradient(180deg, #ffffff 0%, #fff8eb 100%);
+      color: #1e3a2f;
+      border: 3px solid #e2d5b8;
+      box-shadow: 0 6px 0 #d4c29d, 0 10px 18px rgba(30, 58, 47, 0.12);
+    }
+
+    .num-tile:hover:not(.tile-done):not(.tile-wrong) {
+      transform: translateY(-3px);
+      border-color: #f59e0b;
+      box-shadow: 0 9px 0 #d99b26, 0 14px 22px rgba(217, 155, 38, 0.2);
+    }
+
+    .num-tile:active:not(.tile-wrong) {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #d4c29d, 0 4px 8px rgba(30, 58, 47, 0.1);
+    }
+
+    /* Correct number: turns green and stays green */
+    .num-tile.tile-done {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+      color: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 5px 0 #15803d, 0 8px 16px rgba(22, 163, 74, 0.28);
+      text-shadow: 0 2px 0 rgba(21, 128, 61, 0.45);
+    }
+
+    .num-tile.tile-pop {
+      animation: tilePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes tilePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.14) rotate(-3deg); }
+      70% { transform: scale(0.96) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Wrong next number: blinks red */
+    .num-tile.tile-wrong {
+      animation: tileBlinkRed 0.85s ease-in-out;
+    }
+
+    @keyframes tileBlinkRed {
+      0%, 100% {
+        background: linear-gradient(180deg, #ffffff 0%, #fff8eb 100%);
+        color: #1e3a2f;
+        border-color: #e2d5b8;
+        box-shadow: 0 6px 0 #d4c29d;
+        transform: translateX(0);
+      }
+      15%, 48%, 80% {
+        background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+        color: #ffffff;
+        border-color: #b91c1c;
+        box-shadow: 0 6px 0 #991b1b, 0 0 0 4px rgba(239, 68, 68, 0.28);
+      }
+      15% { transform: translateX(-6px); }
+      32% {
+        background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+        color: #991b1b;
+        border-color: #ef4444;
+        transform: translateX(6px);
+      }
+      48% { transform: translateX(-5px); }
+      64% {
+        background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+        color: #991b1b;
+        border-color: #ef4444;
+        transform: translateX(5px);
+      }
+      80% { transform: translateX(-2px); }
+    }
+
+    /* Dino idle and reaction animations */
+    .dino-stage {
+      background: radial-gradient(circle at 50% 35%, #eef9ff 0%, #dff4e8 60%, #fef5dc 100%);
+    }
+
+    @keyframes dinoIdleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(0.6deg); }
+    }
+
+    @keyframes dinoTalkBounce {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      50% { transform: translateY(-5px) scale(1.015, 0.99); }
+    }
+
+    @keyframes dinoCelebrate {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-16px) rotate(-5deg) scale(1.05); }
+      50% { transform: translateY(0) rotate(0deg) scale(0.97); }
+      75% { transform: translateY(-14px) rotate(5deg) scale(1.05); }
+    }
+
+    @keyframes dinoHeadShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-6deg); }
+      45% { transform: rotate(6deg); }
+      70% { transform: rotate(-4deg); }
+      85% { transform: rotate(3deg); }
+    }
+
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    @keyframes armWaveLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-14deg); }
+    }
+
+    @keyframes armWaveRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(14deg); }
+    }
+
+    @keyframes soundBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+
+    #dino-body-rig {
+      transform-origin: 160px 265px;
+      animation: dinoIdleFloat 3.2s ease-in-out infinite;
+    }
+
+    #dino-svg.is-talking #dino-body-rig {
+      animation: dinoTalkBounce 0.36s ease-in-out infinite;
+    }
+
+    #dino-svg.is-celebrating #dino-body-rig {
+      animation: dinoCelebrate 0.7s ease-in-out infinite;
+    }
+
+    #dino-head-group {
+      transform-origin: 155px 158px;
+      transition: transform 0.15s ease;
+    }
+
+    #dino-svg.is-oops #dino-head-group {
+      animation: dinoHeadShake 0.55s ease-in-out;
+    }
+
+    #dino-tail {
+      transform-origin: 196px 218px;
+      animation: tailWag 2.1s ease-in-out infinite;
+    }
+
+    #dino-svg.is-talking #dino-tail,
+    #dino-svg.is-celebrating #dino-tail {
+      animation: tailWag 0.5s ease-in-out infinite;
+    }
+
+    #dino-arm-left {
+      transform-origin: 112px 176px;
+      transition: transform 0.2s ease;
+    }
+
+    #dino-arm-right {
+      transform-origin: 200px 176px;
+      transition: transform 0.2s ease;
+    }
+
+    #dino-svg.is-talking #dino-arm-left,
+    #dino-svg.is-celebrating #dino-arm-left {
+      animation: armWaveLeft 0.45s ease-in-out infinite;
+    }
+
+    #dino-svg.is-talking #dino-arm-right,
+    #dino-svg.is-celebrating #dino-arm-right {
+      animation: armWaveRight 0.45s ease-in-out infinite;
+    }
+
+    .sound-wave-bar {
+      width: 4px;
+      height: 14px;
+      border-radius: 999px;
+      background: #22c55e;
+      transform-origin: center;
+      animation: soundBar 0.45s ease-in-out infinite;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 9px 11px 9px 0;
+      border-style: solid;
+      border-color: transparent #d7e7d9 transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 7px 9px 7px 0;
+      border-style: solid;
+      border-color: transparent #ffffff transparent transparent;
+    }
+
+    @media (max-width: 639px) {
+      .speech-bubble::before,
+      .speech-bubble::after {
+        display: none;
+      }
+    }
+
+    /* Confetti particles */
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: confettiFall 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.7);
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5">
+  <div class="max-w-3xl mx-auto space-y-4">
+
+    <!-- Top Control Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 font-black text-lg shrink-0">10</span>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">Dino's Counting Lesson</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Tap or type numbers 1 to 10 in order</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="mode-toggle"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition cursor-pointer"
+          title="Switch between shuffled and in-order blocks"
+        >
+          Mode: Shuffled
+        </button>
+
+        <button
+          id="sound-toggle"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer"
+          title="Mute or unmute Dino's Piper voice"
+        >
+          Voice: On
+        </button>
+
+        <button
+          id="new-round-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition cursor-pointer"
+        >
+          New Round
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main class="dino-stage relative overflow-hidden rounded-3xl border-2 border-emerald-200/80 shadow-md p-4 sm:p-6">
+      <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+      <!-- Dinosaur + Speech Bubble Area -->
+      <section class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mb-5">
+        <!-- Animated Talking Cartoon Dinosaur SVG -->
+        <button
+          id="dino-character-btn"
+          type="button"
+          aria-label="Tap Dino to hear instructions"
+          title="Tap Dino!"
+          class="relative shrink-0 bg-transparent border-0 p-0 cursor-pointer focus:outline-none group"
+        >
+          <svg
+            id="dino-svg"
+            viewBox="0 0 320 300"
+            class="w-44 h-40 sm:w-52 sm:h-48 drop-shadow-md transition-transform group-hover:scale-[1.03]"
+            role="img"
+            aria-label="Friendly cartoon green dinosaur named Dino"
+          >
+            <defs>
+              <linearGradient id="dinoGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#80DC63" />
+                <stop offset="65%" stop-color="#58BD43" />
+                <stop offset="100%" stop-color="#459E34" />
+              </linearGradient>
+              <linearGradient id="dinoBelly" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFF0A6" />
+                <stop offset="100%" stop-color="#FFD966" />
+              </linearGradient>
+              <linearGradient id="spikeOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFB35C" />
+                <stop offset="100%" stop-color="#F27D24" />
+              </linearGradient>
+              <radialGradient id="cheekBlush" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FF7F99" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#FF7F99" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Soft Ground Shadow -->
+            <ellipse cx="158" cy="274" rx="82" ry="13" fill="#68A382" opacity="0.25" />
+
+            <!-- Decorative Playful Sparkles -->
+            <path d="M44 74 L48 84 L58 88 L48 92 L44 102 L40 92 L30 88 L40 84 Z" fill="#FBBF24" opacity="0.85" />
+            <circle cx="272" cy="70" r="5" fill="#FBBF24" opacity="0.8" />
+            <path d="M274 114 L277 121 L284 124 L277 127 L274 134 L271 127 L264 124 L271 121 Z" fill="#60A5FA" opacity="0.75" />
+
+            <g id="dino-body-rig">
+              <!-- Wagging Tail -->
+              <g id="dino-tail">
+                <!-- Tail Spikes -->
+                <path d="M214 203 C220 191, 232 193, 230 207 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
+                <path d="M234 210 C242 200, 252 203, 248 216 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
+                <path d="M252 213 C260 205, 267 209, 263 220 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="2.5" stroke-linejoin="round" />
+                <!-- Tail Shape -->
+                <path
+                  d="M192 206 C224 214, 256 218, 282 195 C286 191, 290 197, 284 208 C268 238, 230 250, 188 242 Z"
+                  fill="url(#dinoGreen)"
+                  stroke="#2B672B"
+                  stroke-width="4.5"
+                  stroke-linejoin="round"
+                />
+                <!-- Tail Belly Stripe -->
+                <path
+                  d="M202 238 C236 244, 264 232, 279 207 C266 225, 240 232, 206 230 Z"
+                  fill="url(#dinoBelly)"
+                />
+              </g>
+
+              <!-- Back Spikes on Torso -->
+              <path d="M202 156 C217 154, 222 167, 208 175 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
+              <path d="M206 178 C221 178, 225 191, 210 198 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
+
+              <!-- Torso -->
+              <path
+                d="M112 152 C98 182, 98 228, 120 248 C142 264, 184 264, 202 246 C218 228, 218 184, 202 152 Z"
+                fill="url(#dinoGreen)"
+                stroke="#2B672B"
+                stroke-width="4.5"
+                stroke-linejoin="round"
+              />
+
+              <!-- Sunny Yellow Belly -->
+              <path
+                d="M126 164 C118 194, 120 232, 134 248 C148 258, 174 256, 184 244 C194 228, 192 192, 182 164 Z"
+                fill="url(#dinoBelly)"
+              />
+
+              <!-- Left Leg -->
+              <path
+                d="M116 226 C108 246, 110 264, 122 270 C134 274, 146 270, 147 258 C148 244, 144 234, 140 226"
+                fill="url(#dinoGreen)"
+                stroke="#2B672B"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- Left Toes -->
+              <ellipse cx="116" cy="267" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+              <ellipse cx="126" cy="270" rx="6" ry="4.2" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+              <ellipse cx="137" cy="268" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+
+              <!-- Right Leg -->
+              <path
+                d="M174 226 C172 244, 172 262, 184 270 C196 274, 210 268, 210 256 C210 242, 204 232, 198 224"
+                fill="url(#dinoGreen)"
+                stroke="#2B672B"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- Right Toes -->
+              <ellipse cx="180" cy="268" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+              <ellipse cx="191" cy="270" rx="6" ry="4.2" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+              <ellipse cx="202" cy="267" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+
+              <!-- Left Waving Arm -->
+              <g id="dino-arm-left">
+                <path
+                  d="M114 176 C94 172, 78 164, 68 152 C63 146, 56 152, 62 162 C68 174, 86 188, 110 192"
+                  fill="url(#dinoGreen)"
+                  stroke="#2B672B"
+                  stroke-width="4.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="62" cy="150" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
+                <circle cx="57" cy="158" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
+              </g>
+
+              <!-- Right Waving Arm -->
+              <g id="dino-arm-right">
+                <path
+                  d="M198 176 C218 172, 234 164, 244 152 C249 146, 256 152, 250 162 C244 174, 226 188, 202 192"
+                  fill="url(#dinoGreen)"
+                  stroke="#2B672B"
+                  stroke-width="4.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="250" cy="150" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
+                <circle cx="255" cy="158" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
+              </g>
+
+              <!-- Head Group (tilts & shakes independently) -->
+              <g id="dino-head-group">
+                <!-- Head Spikes -->
+                <path d="M148 45 C154 24, 174 26, 176 48 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M178 51 C194 36, 212 46, 206 67 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M206 72 C225 65, 236 80, 222 96 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M220 102 C238 100, 244 116, 226 126 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
+
+                <!-- Cute Rounded Dino Head -->
+                <path
+                  d="M92 108 C92 64, 126 42, 162 44 C202 46, 228 74, 226 112 C225 148, 198 172, 156 172 C110 172, 84 148, 86 122 C86 116, 89 112, 92 108 Z"
+                  fill="url(#dinoGreen)"
+                  stroke="#2B672B"
+                  stroke-width="4.5"
+                  stroke-linejoin="round"
+                />
+
+                <!-- Forehead Shine & Freckles -->
+                <ellipse cx="132" cy="64" rx="16" ry="7" fill="#B7F09B" opacity="0.55" transform="rotate(-14 132 64)" />
+                <circle cx="208" cy="116" r="4" fill="#439B33" opacity="0.55" />
+                <circle cx="215" cy="126" r="3" fill="#439B33" opacity="0.55" />
+
+                <!-- Rosy Cheeks -->
+                <ellipse cx="104" cy="126" rx="15" ry="9" fill="url(#cheekBlush)" />
+                <ellipse cx="198" cy="128" rx="16" ry="9" fill="url(#cheekBlush)" />
+
+                <!-- Eyebrows (expressive!) -->
+                <path id="brow-left" d="M108 78 Q119 70 130 76" fill="none" stroke="#245724" stroke-width="3.5" stroke-linecap="round" />
+                <path id="brow-right" d="M168 76 Q180 70 192 78" fill="none" stroke="#245724" stroke-width="3.5" stroke-linecap="round" />
+
+                <!-- Big Glossy Eyes -->
+                <g id="dino-eyes">
+                  <!-- Left Eye -->
+                  <ellipse cx="120" cy="100" rx="15" ry="17" fill="#FFFFFF" stroke="#245724" stroke-width="3.2" />
+                  <ellipse cx="122" cy="102" rx="10" ry="12" fill="#184222" />
+                  <circle cx="117" cy="96" r="4.5" fill="#FFFFFF" />
+                  <circle cx="126" cy="108" r="2.2" fill="#FFFFFF" />
+
+                  <!-- Right Eye -->
+                  <ellipse cx="176" cy="102" rx="16" ry="18" fill="#FFFFFF" stroke="#245724" stroke-width="3.2" />
+                  <ellipse cx="174" cy="104" rx="10.5" ry="12.5" fill="#184222" />
+                  <circle cx="169" cy="98" r="4.8" fill="#FFFFFF" />
+                  <circle cx="179" cy="110" r="2.3" fill="#FFFFFF" />
+                </g>
+
+                <!-- Blink Eyelids (hidden unless blinking) -->
+                <g id="dino-eyelids" opacity="0">
+                  <path d="M104 100 Q120 112 136 100" fill="none" stroke="#245724" stroke-width="4" stroke-linecap="round" />
+                  <path d="M159 102 Q176 114 193 102" fill="none" stroke="#245724" stroke-width="4" stroke-linecap="round" />
+                </g>
+
+                <!-- Cute Snout & Nostrils -->
+                <path d="M126 116 Q142 108 158 116" fill="none" stroke="#368030" stroke-width="2.5" stroke-linecap="round" opacity="0.5" />
+                <ellipse cx="133" cy="121" rx="3" ry="2.2" fill="#245724" transform="rotate(-15 133 121)" />
+                <ellipse cx="151" cy="121" rx="3" ry="2.2" fill="#245724" transform="rotate(15 151 121)" />
+
+                <!-- ANIMATED TALKING MOUTH (driven in real-time by Piper audio amplitude!) -->
+                <g id="dino-mouth-group">
+                  <!-- Mouth cavity (scales open dynamically) -->
+                  <path
+                    id="dino-mouth-cavity"
+                    d="M122 136 Q150 144 178 136 Q170 146 150 146 Q130 146 122 136 Z"
+                    fill="#7C2232"
+                    stroke="#245724"
+                    stroke-width="3.4"
+                    stroke-linejoin="round"
+                  />
+                  <!-- Cute Pink Tongue (clipped/positioned dynamically inside mouth) -->
+                  <ellipse
+                    id="dino-tongue"
+                    cx="150"
+                    cy="144"
+                    rx="14"
+                    ry="4"
+                    fill="#FF7B8E"
+                    opacity="0"
+                  />
+                  <!-- Upper lip smile line -->
+                  <path
+                    id="dino-upper-lip"
+                    d="M118 134 Q150 146 182 134"
+                    fill="none"
+                    stroke="#245724"
+                    stroke-width="3.8"
+                    stroke-linecap="round"
+                  />
+                </g>
+              </g>
+            </g>
+          </svg>
+        </button>
+
+        <!-- Speech Bubble + Progress -->
+        <div class="flex-1 w-full max-w-md space-y-3">
+          <div
+            id="speech-bubble"
+            class="speech-bubble relative bg-white text-emerald-950 border-2 border-emerald-200 rounded-2xl px-4 py-3.5 shadow-sm transition-colors"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Dino says</span>
+                <div id="talking-waves" class="flex items-center gap-1 opacity-0 transition-opacity" aria-hidden="true">
+                  <span class="sound-wave-bar" style="animation-delay: 0ms;"></span>
+                  <span class="sound-wave-bar" style="animation-delay: 120ms;"></span>
+                  <span class="sound-wave-bar" style="animation-delay: 240ms;"></span>
+                </div>
+              </div>
+              <button
+                id="hear-dino-btn"
+                type="button"
+                class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition cursor-pointer"
+              >
+                Hear Dino
+              </button>
+            </div>
+            <p id="dino-caption" class="text-lg sm:text-xl font-extrabold leading-snug text-emerald-950">
+              Tap the numbers in order, 1 to 10!
+            </p>
+          </div>
+
+          <!-- Progress Dots (1..10) -->
+          <div class="bg-white/80 backdrop-blur-sm border border-emerald-200/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span id="next-hint-label" class="text-xs font-bold text-emerald-900 shrink-0">
+              Done: <span id="progress-count" class="tabular-nums">0</span> / 10
+            </span>
+            <div id="progress-dots" class="flex items-center gap-1.5 flex-wrap justify-end" aria-label="Progress through 10 numbers"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 Number Squares Grid -->
+      <section aria-label="Number blocks 1 to 10">
+        <div
+          id="number-grid"
+          class="grid grid-cols-5 gap-2.5 sm:gap-4 max-w-2xl mx-auto"
+        ></div>
+      </section>
+
+      <!-- Victory Banner (revealed when 1–10 completed) -->
+      <section
+        id="victory-banner"
+        class="hidden mt-5 bg-white/95 border-2 border-emerald-400 rounded-2xl p-4 text-center shadow-md"
+      >
+        <p class="text-xl sm:text-2xl font-black text-emerald-700 mb-1">
+          Yay! You counted 1 to 10!
+        </p>
+        <p class="text-sm font-semibold text-emerald-900/75 mb-3">
+          Dino is so proud of you! Want to play another round?
+        </p>
+        <button
+          id="play-again-btn"
+          type="button"
+          class="px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md transition transform hover:scale-105 cursor-pointer"
+        >
+          Play Again!
+        </button>
+      </section>
+    </main>
+
+    <!-- Subtle Footer Tip -->
+    <footer class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1">
+      <span>Tip: Tap any block or press keys <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">9</kbd> &amp; <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">0</kbd> (for 10).</span>
+      <span id="voice-status" class="font-medium">Piper TTS voice ready</span>
+    </footer>
+  </div>
+
+  <script>
+    // Embedded Piper TTS voice clips (generated with Piper en_US-amy-medium + playful dino pitch)
+    const PIPER_VOICES = /*__PIPER_VOICES_JSON__*/{};
+
+    // --- Game State ---
+    let shuffledMode = true;
+    let soundEnabled = true;
+    let expectedNumber = 1;
+    let completed = new Set();
+    let tileOrder = [];
+    let roundFinished = false;
+    let recentOneTimestamp = 0;
+
+    // --- Audio + Real-time Lip Sync Engine ---
+    let audioCtx = null;
+    const decodedBuffers = new Map();
+    let activeSource = null;
+    let activeAnalyser = null;
+    let activeFallbackAudio = null;
+    let lipSyncRaf = null;
+    let mouthOpenSmoothed = 0;
+    let speechSeqId = 0;
+
+    const dinoSvg = document.getElementById('dino-svg');
+    const mouthCavity = document.getElementById('dino-mouth-cavity');
+    const dinoTongue = document.getElementById('dino-tongue');
+    const upperLip = document.getElementById('dino-upper-lip');
+    const browLeft = document.getElementById('brow-left');
+    const browRight = document.getElementById('brow-right');
+    const dinoEyelids = document.getElementById('dino-eyelids');
+    const dinoEyes = document.getElementById('dino-eyes');
+    const talkingWaves = document.getElementById('talking-waves');
+    const dinoCaption = document.getElementById('dino-caption');
+    const speechBubble = document.getElementById('speech-bubble');
+    const numberGrid = document.getElementById('number-grid');
+    const progressDots = document.getElementById('progress-dots');
+    const progressCount = document.getElementById('progress-count');
+    const victoryBanner = document.getElementById('victory-banner');
+    const confettiLayer = document.getElementById('confetti-layer');
+    const modeToggle = document.getElementById('mode-toggle');
+    const soundToggle = document.getElementById('sound-toggle');
+    const newRoundBtn = document.getElementById('new-round-btn');
+    const playAgainBtn = document.getElementById('play-again-btn');
+    const dinoCharacterBtn = document.getElementById('dino-character-btn');
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function base64DataUrlToArrayBuffer(dataUrl) {
+      const base64 = dataUrl.split(',')[1];
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    async function getDecodedClip(key) {
+      if (decodedBuffers.has(key)) return decodedBuffers.get(key);
+      const dataUrl = PIPER_VOICES[key];
+      if (!dataUrl) return null;
+      const ctx = ensureAudioContext();
+      if (!ctx) return null;
+      try {
+        const ab = base64DataUrlToArrayBuffer(dataUrl);
+        const buf = await ctx.decodeAudioData(ab);
+        decodedBuffers.set(key, buf);
+        return buf;
+      } catch (err) {
+        console.warn('WebAudio decode failed for', key, err);
+        return null;
+      }
+    }
+
+    // Gentle synthesized feedback chime (quiet, complements Dino's voice)
+    function playMiniChime(isCorrect) {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isCorrect ? 'triangle' : 'sine';
+
+      if (isCorrect) {
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12); // G5
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      } else {
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.16);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      }
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    // Update Dino's SVG mouth geometry from openness [0.0 .. 1.0]
+    function renderMouth(openness) {
+      const o = Math.max(0, Math.min(1, openness));
+      if (o < 0.06) {
+        // Happy closed smile
+        mouthCavity.setAttribute('d', 'M122 135 Q150 146 178 135 Q150 146 122 135 Z');
+        mouthCavity.setAttribute('opacity', '0');
+        dinoTongue.setAttribute('opacity', '0');
+        upperLip.setAttribute('d', 'M118 134 Q150 148 182 134');
+      } else {
+        const drop = 10 + o * 26;       // lower jaw drop (10..36 px)
+        const lipArch = 134 + (1 - o) * 6;
+        const bottomY = 140 + drop;
+        const leftX = 122 + (1 - o) * 4;
+        const rightX = 178 - (1 - o) * 4;
+        const midX = 150;
+
+        mouthCavity.setAttribute(
+          'd',
+          `M${leftX.toFixed(1)} ${lipArch.toFixed(1)} ` +
+          `Q${midX} ${(lipArch + 7).toFixed(1)} ${rightX.toFixed(1)} ${lipArch.toFixed(1)} ` +
+          `Q${(rightX - 6).toFixed(1)} ${bottomY.toFixed(1)} ${midX} ${bottomY.toFixed(1)} ` +
+          `Q${(leftX + 6).toFixed(1)} ${bottomY.toFixed(1)} ${leftX.toFixed(1)} ${lipArch.toFixed(1)} Z`
+        );
+        mouthCavity.setAttribute('opacity', '1');
+
+        // Tongue sits cleanly inside the lower mouth cavity
+        const tongueRy = Math.max(2.2, o * 7.2);
+        const tongueCy = bottomY - tongueRy - 2.5;
+        dinoTongue.setAttribute('cy', tongueCy.toFixed(1));
+        dinoTongue.setAttribute('ry', tongueRy.toFixed(1));
+        dinoTongue.setAttribute('rx', (10 + o * 5).toFixed(1));
+        dinoTongue.setAttribute('opacity', o > 0.22 ? '0.95' : '0');
+
+        upperLip.setAttribute(
+          'd',
+          `M${(leftX - 3).toFixed(1)} ${(lipArch - 1).toFixed(1)} Q${midX} ${(lipArch + 8).toFixed(1)} ${(rightX + 3).toFixed(1)} ${(lipArch - 1).toFixed(1)}`
+        );
+      }
+    }
+
+    function setDinoMood(mood) {
+      dinoSvg.classList.remove('is-oops', 'is-celebrating');
+      if (mood === 'oops') {
+        void dinoSvg.offsetWidth; // restart head-shake animation
+        dinoSvg.classList.add('is-oops');
+        browLeft.setAttribute('d', 'M108 82 Q119 76 130 72');
+        browRight.setAttribute('d', 'M168 72 Q180 76 192 82');
+      } else if (mood === 'happy') {
+        dinoSvg.classList.add('is-celebrating');
+        browLeft.setAttribute('d', 'M108 75 Q119 66 130 74');
+        browRight.setAttribute('d', 'M168 74 Q180 66 192 75');
+      } else {
+        browLeft.setAttribute('d', 'M108 78 Q119 70 130 76');
+        browRight.setAttribute('d', 'M168 76 Q180 70 192 78');
+      }
+    }
+
+    function stopCurrentSpeech() {
+      speechSeqId++;
+      if (lipSyncRaf) {
+        cancelAnimationFrame(lipSyncRaf);
+        lipSyncRaf = null;
+      }
+      if (activeSource) {
+        try {
+          activeSource.onended = null;
+          activeSource.stop();
+        } catch (_) {}
+        activeSource = null;
+      }
+      activeAnalyser = null;
+      if (activeFallbackAudio) {
+        activeFallbackAudio.pause();
+        activeFallbackAudio = null;
+      }
+      dinoSvg.classList.remove('is-talking');
+      talkingWaves.style.opacity = '0';
+      mouthOpenSmoothed = 0;
+      renderMouth(0);
+    }
+
+    function startLipSyncLoop(mySeq, analyser, fallbackDurationMs) {
+      const startTime = performance.now();
+      const timeData = analyser ? new Uint8Array(analyser.fftSize) : null;
+      dinoSvg.classList.add('is-talking');
+      talkingWaves.style.opacity = '1';
+
+      function tick(now) {
+        if (mySeq !== speechSeqId) return;
+
+        let targetOpen = 0;
+        if (analyser && timeData) {
+          analyser.getByteTimeDomainData(timeData);
+          let sumSq = 0;
+          for (let i = 0; i < timeData.length; i++) {
+            const v = (timeData[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          const rms = Math.sqrt(sumSq / timeData.length);
+          // Map speech RMS cleanly to [0..1]
+          targetOpen = Math.min(1, Math.max(0, (rms - 0.015) * 5.2));
+        } else {
+          // Smooth synthetic syllable wobble if muted or fallback
+          const elapsed = now - startTime;
+          if (elapsed >= fallbackDurationMs) {
+            finishVisualSpeech(mySeq);
+            return;
+          }
+          targetOpen = 0.25 + 0.65 * Math.abs(Math.sin(elapsed * 0.018)) * Math.abs(Math.cos(elapsed * 0.007));
+        }
+
+        // Smooth attack / release so mouth moves organically
+        const alpha = targetOpen > mouthOpenSmoothed ? 0.45 : 0.28;
+        mouthOpenSmoothed += (targetOpen - mouthOpenSmoothed) * alpha;
+        renderMouth(mouthOpenSmoothed);
+
+        lipSyncRaf = requestAnimationFrame(tick);
+      }
+
+      lipSyncRaf = requestAnimationFrame(tick);
+    }
+
+    function finishVisualSpeech(mySeq) {
+      if (mySeq !== speechSeqId) return;
+      if (lipSyncRaf) {
+        cancelAnimationFrame(lipSyncRaf);
+        lipSyncRaf = null;
+      }
+      dinoSvg.classList.remove('is-talking');
+      talkingWaves.style.opacity = '0';
+      mouthOpenSmoothed = 0;
+      renderMouth(0);
+    }
+
+    // Play a Piper TTS voice clip (with automatic real-time mouth lip-sync)
+    async function dinoSpeak(clipKey, captionText, { mood = 'neutral', bubbleTone = 'normal', onDone = null } = {}) {
+      stopCurrentSpeech();
+      const mySeq = speechSeqId;
+
+      dinoCaption.textContent = captionText;
+      speechBubble.classList.remove('border-emerald-200', 'border-rose-300', 'bg-rose-50', 'border-emerald-400', 'bg-emerald-50');
+      if (bubbleTone === 'wrong') {
+        speechBubble.classList.add('border-rose-300', 'bg-rose-50');
+      } else if (bubbleTone === 'win') {
+        speechBubble.classList.add('border-emerald-400', 'bg-emerald-50');
+      } else {
+        speechBubble.classList.add('border-emerald-200');
+      }
+
+      setDinoMood(mood);
+
+      if (!soundEnabled) {
+        // Still animate Dino's mouth visibly when muted!
+        const estMs = Math.max(700, captionText.length * 48);
+        startLipSyncLoop(mySeq, null, estMs);
+        setTimeout(() => {
+          if (mySeq !== speechSeqId) return;
+          finishVisualSpeech(mySeq);
+          if (onDone) onDone();
+        }, estMs);
+        return;
+      }
+
+      const buffer = await getDecodedClip(clipKey);
+      if (mySeq !== speechSeqId) return;
+
+      if (buffer && audioCtx) {
+        const source = audioCtx.createBufferSource();
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+
+        source.buffer = buffer;
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+
+        activeSource = source;
+        activeAnalyser = analyser;
+
+        source.onended = () => {
+          if (mySeq !== speechSeqId) return;
+          activeSource = null;
+          activeAnalyser = null;
+          finishVisualSpeech(mySeq);
+          if (onDone) onDone();
+        };
+
+        startLipSyncLoop(mySeq, analyser, buffer.duration * 1000);
+        source.start(0);
+        return;
+      }
+
+      // HTML5 Audio fallback if Web Audio unavailable
+      const dataUrl = PIPER_VOICES[clipKey];
+      if (dataUrl) {
+        const audio = new Audio(dataUrl);
+        activeFallbackAudio = audio;
+        startLipSyncLoop(mySeq, null, 3000);
+        audio.onended = () => {
+          if (mySeq !== speechSeqId) return;
+          activeFallbackAudio = null;
+          finishVisualSpeech(mySeq);
+          if (onDone) onDone();
+        };
+        audio.play().catch(() => {
+          finishVisualSpeech(mySeq);
+          if (onDone) onDone();
+        });
+      }
+    }
+
+    // Periodic friendly eye blink
+    function scheduleBlink() {
+      const delay = 2600 + Math.random() * 2800;
+      setTimeout(() => {
+        dinoEyes.setAttribute('opacity', '0');
+        dinoEyelids.setAttribute('opacity', '1');
+        setTimeout(() => {
+          dinoEyes.setAttribute('opacity', '1');
+          dinoEyelids.setAttribute('opacity', '0');
+          scheduleBlink();
+        }, 140);
+      }, delay);
+    }
+
+    // Celebration confetti burst
+    function launchConfetti() {
+      confettiLayer.innerHTML = '';
+      const colors = ['#22c55e', '#f59e0b', '#38bdf8', '#fb7185', '#facc15', '#34d399'];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${20 + Math.random() * 60}%`;
+        el.style.top = `${15 + Math.random() * 25}%`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.setProperty('--dx', `${(Math.random() - 0.5) * 320}px`);
+        el.style.setProperty('--dy', `${120 + Math.random() * 260}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 720}deg`);
+        el.style.animationDelay = `${Math.random() * 220}ms`;
+        confettiLayer.appendChild(el);
+      }
+      setTimeout(() => {
+        confettiLayer.innerHTML = '';
+      }, 2000);
+    }
+
+    // --- Progress & Grid Rendering ---
+    function renderProgress() {
+      progressCount.textContent = String(completed.size);
+      progressDots.innerHTML = '';
+      for (let n = 1; n <= 10; n++) {
+        const dot = document.createElement('span');
+        const isDone = completed.has(n);
+        dot.className =
+          'inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-extrabold transition-all ' +
+          (isDone
+            ? 'bg-emerald-500 text-white scale-105 shadow-sm'
+            : 'bg-emerald-100 text-emerald-700/70');
+        dot.textContent = String(n);
+        progressDots.appendChild(dot);
+      }
+    }
+
+    function buildTileOrder() {
+      const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      if (!shuffledMode) return arr;
+      // Fisher-Yates shuffle (ensure it's not trivially sorted)
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (arr.every((v, idx) => v === idx + 1)) {
+        [arr[0], arr[1]] = [arr[1], arr[0]];
+      }
+      return arr;
+    }
+
+    function renderGrid() {
+      numberGrid.innerHTML = '';
+      for (const n of tileOrder) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.num = String(n);
+        btn.id = `tile-${n}`;
+        btn.className = 'num-tile text-3xl sm:text-4xl';
+        btn.setAttribute('aria-label', `Number ${n}`);
+
+        const label = document.createElement('span');
+        label.textContent = String(n);
+        btn.appendChild(label);
+
+        if (completed.has(n)) {
+          btn.classList.add('tile-done');
+          addStarBadge(btn);
+        }
+
+        btn.addEventListener('animationend', () => {
+          btn.classList.remove('tile-wrong', 'tile-pop');
+        });
+        btn.addEventListener('click', () => handleNumberTap(n, btn));
+        numberGrid.appendChild(btn);
+      }
+    }
+
+    function addStarBadge(tileEl) {
+      if (tileEl.querySelector('.tile-star')) return;
+      const badge = document.createElement('span');
+      badge.className = 'tile-star absolute top-1.5 right-2 text-xs sm:text-sm text-yellow-200 pointer-events-none';
+      badge.textContent = '★';
+      tileEl.appendChild(badge);
+    }
+
+    // --- Core Lesson 1 Logic ---
+    function handleNumberTap(n, tileEl) {
+      ensureAudioContext();
+
+      // Already solved green square: gently repeat number without error
+      if (completed.has(n)) {
+        tileEl.classList.remove('tile-pop');
+        void tileEl.offsetWidth;
+        tileEl.classList.add('tile-pop');
+        dinoSpeak(`num_${n}`, `${n}!`, { mood: roundFinished ? 'happy' : 'neutral' });
+        return;
+      }
+
+      if (n === expectedNumber) {
+        // RIGHT NUMBER: turn square green + Dino says the number out loud!
+        completed.add(n);
+        expectedNumber++;
+
+        tileEl.classList.remove('tile-wrong', 'tile-pop');
+        void tileEl.offsetWidth;
+        tileEl.classList.add('tile-done', 'tile-pop');
+        addStarBadge(tileEl);
+
+        playMiniChime(true);
+        renderProgress();
+
+        if (n === 10) {
+          roundFinished = true;
+          dinoSpeak('num_10', '10!', {
+            mood: 'happy',
+            bubbleTone: 'win',
+            onDone: () => {
+              victoryBanner.classList.remove('hidden');
+              launchConfetti();
+              dinoSpeak('win', 'Yay! You did it! One through ten! Great job!', {
+                mood: 'happy',
+                bubbleTone: 'win',
+              });
+            },
+          });
+        } else {
+          dinoSpeak(`num_${n}`, `${n}!`, { mood: 'neutral' });
+        }
+      } else {
+        // WRONG NEXT NUMBER: blink red + Dino says "No, x isn't next!"
+        tileEl.classList.remove('tile-wrong');
+        void tileEl.offsetWidth; // restart red blink animation cleanly
+        tileEl.classList.add('tile-wrong');
+
+        playMiniChime(false);
+        dinoSpeak(`wrong_${n}`, `No, ${n} isn't next!`, {
+          mood: 'oops',
+          bubbleTone: 'wrong',
+        });
+      }
+    }
+
+    function startNewRound(speakIntro = false) {
+      stopCurrentSpeech();
+      expectedNumber = 1;
+      completed = new Set();
+      roundFinished = false;
+      tileOrder = buildTileOrder();
+      victoryBanner.classList.add('hidden');
+      setDinoMood('neutral');
+      renderProgress();
+      renderGrid();
+
+      if (speakIntro) {
+        dinoSpeak('intro', "Hi! I'm Dino! Tap the numbers in order, from 1 to 10!");
+      } else {
+        dinoCaption.textContent = 'Tap the numbers in order, 1 to 10!';
+        speechBubble.classList.remove('border-rose-300', 'bg-rose-50', 'border-emerald-400', 'bg-emerald-50');
+        speechBubble.classList.add('border-emerald-200');
+      }
+    }
+
+    // --- Event Listeners ---
+    modeToggle.addEventListener('click', () => {
+      shuffledMode = !shuffledMode;
+      modeToggle.textContent = shuffledMode ? 'Mode: Shuffled' : 'Mode: In Order';
+      startNewRound(false);
+    });
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? 'Voice: On' : 'Voice: Muted';
+      if (!soundEnabled) {
+        stopCurrentSpeech();
+      }
+    });
+
+    newRoundBtn.addEventListener('click', () => startNewRound(true));
+    playAgainBtn.addEventListener('click', () => startNewRound(true));
+
+    function speakDinoGreeting() {
+      ensureAudioContext();
+      if (roundFinished) {
+        launchConfetti();
+        dinoSpeak('win', 'Yay! You did it! One through ten! Great job!', {
+          mood: 'happy',
+          bubbleTone: 'win',
+        });
+      } else {
+        dinoSpeak('intro', "Hi! I'm Dino! Tap the numbers in order, from 1 to 10!");
+      }
+    }
+
+    dinoCharacterBtn.addEventListener('click', speakDinoGreeting);
+    document.getElementById('hear-dino-btn').addEventListener('click', speakDinoGreeting);
+
+    // Keyboard support: 1-9 for 1-9, 0 (or 1 then 0 when 10 is next) for 10
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key >= '1' && e.key <= '9') {
+        const num = Number(e.key);
+        if (num === 1 && completed.has(1) && expectedNumber === 10) {
+          recentOneTimestamp = performance.now();
+          return;
+        }
+        const tile = document.getElementById(`tile-${num}`);
+        if (tile) handleNumberTap(num, tile);
+      } else if (e.key === '0') {
+        const tile = document.getElementById('tile-10');
+        if (tile) handleNumberTap(10, tile);
+      }
+    });
+
+    // Initialize game
+    renderMouth(0);
+    scheduleBlink();
+    startNewRound(false);
+  </script>
+</body>
+</html>
