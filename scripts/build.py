@@ -30,7 +30,10 @@ def build(targets: list[Path]) -> None:
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
-    targets = [root / "index.html"]
+    targets = [
+        root / "index.html",
+        root / "android" / "app" / "src" / "main" / "assets" / "index.html",
+    ]
     for extra in sys.argv[1:]:
         targets.append(Path(extra))
     build(targets)

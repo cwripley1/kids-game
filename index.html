@@ -2,27 +2,384 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef9f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Dino Numbers" />
+  <meta name="description" content="Dino's Number Adventure — kid-friendly talking cartoon dinosaur counting game (1 to 10) with Piper TTS." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2358bd43'/%3E%3Ccircle cx='24' cy='26' r='5' fill='%23fff'/%3E%3Ccircle cx='40' cy='26' r='5' fill='%23fff'/%3E%3Ccircle cx='25' cy='26' r='2.5' fill='%23184222'/%3E%3Ccircle cx='39' cy='26' r='2.5' fill='%23184222'/%3E%3Cpath d='M20 40 Q32 50 44 40' fill='none' stroke='%23184222' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <title>Dino's Number Adventure — Lesson 1 (1 to 10)</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    :root {
+      --page-bg: #f3faf5;
+      --surface: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.86);
+      --ink: #163326;
+      --ink-muted: #4b6b5c;
+      --border: #d5e8da;
+      --emerald-500: #22c55e;
+      --emerald-600: #16a34a;
+      --emerald-700: #15803d;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
     }
 
-    /* Tactile 3D number block */
+    body {
+      font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #eef9f1 0%, #f8fcf9 100%);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    button {
+      font: inherit;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      max-width: 768px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(22, 51, 38, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--emerald-700);
+      font-weight: 900;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ctrl-btn {
+      padding: 7px 11px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      background: #f8fcf9;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: #eaf6ee;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn.is-voice {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--emerald-700);
+    }
+
+    .ctrl-btn.is-primary {
+      border-color: transparent;
+      background: var(--amber-500);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28);
+    }
+
+    .ctrl-btn.is-primary:hover {
+      background: var(--amber-600);
+    }
+
+    /* Main Stage */
+    .dino-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      border: 2px solid #cbead4;
+      background: radial-gradient(circle at 50% 35%, #eef9ff 0%, #dff4e8 60%, #fef5dc 100%);
+      box-shadow: 0 10px 28px rgba(22, 51, 38, 0.08);
+      padding: 18px 16px 22px;
+    }
+
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .dino-btn {
+      position: relative;
+      flex-shrink: 0;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .dino-svg {
+      display: block;
+      width: 196px;
+      height: 182px;
+      filter: drop-shadow(0 6px 10px rgba(22, 51, 38, 0.14));
+      transition: transform 0.15s ease;
+    }
+
+    .dino-btn:hover .dino-svg {
+      transform: scale(1.03);
+    }
+
+    .speech-col {
+      flex: 1;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      color: #0b2e1e;
+      border: 2px solid #bde5c8;
+      border-radius: 18px;
+      padding: 12px 15px;
+      box-shadow: 0 3px 10px rgba(22, 51, 38, 0.06);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .speech-bubble.tone-wrong {
+      border-color: #fda4af;
+      background: #fff1f2;
+    }
+
+    .speech-bubble.tone-win {
+      border-color: #34d399;
+      background: #ecfdf5;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 9px 11px 9px 0;
+      border-style: solid;
+      border-color: transparent #bde5c8 transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 7px 9px 7px 0;
+      border-style: solid;
+      border-color: transparent #ffffff transparent transparent;
+    }
+
+    .speech-bubble.tone-wrong::before { border-right-color: #fda4af; }
+    .speech-bubble.tone-wrong::after  { border-right-color: #fff1f2; }
+    .speech-bubble.tone-win::before   { border-right-color: #34d399; }
+    .speech-bubble.tone-win::after    { border-right-color: #ecfdf5; }
+
+    .bubble-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .bubble-label-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bubble-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald-600);
+    }
+
+    .talking-waves {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .hear-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 0;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #dcfce7;
+      color: #166534;
+      cursor: pointer;
+    }
+
+    .hear-btn:hover {
+      background: #bbf7d0;
+    }
+
+    .dino-caption {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #0b2e1e;
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      background: var(--surface-soft);
+      border: 1.5px solid #cdebd6;
+      border-radius: 16px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-text {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #164e34;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .progress-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: #dcfce7;
+      color: rgba(21, 128, 61, 0.72);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .progress-dot.is-done {
+      background: var(--emerald-500);
+      color: #ffffff;
+      transform: scale(1.06);
+      box-shadow: 0 2px 5px rgba(34, 197, 94, 0.3);
+    }
+
+    /* 10 Number Squares Grid */
+    .number-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
     .num-tile {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       aspect-ratio: 1 / 1;
-      border-radius: 1.25rem;
+      min-height: 60px;
+      border-radius: 18px;
+      font-size: clamp(1.65rem, 6.5vw, 2.5rem);
       font-weight: 900;
       user-select: none;
       cursor: pointer;
@@ -47,13 +404,22 @@
       box-shadow: 0 3px 0 #d4c29d, 0 4px 8px rgba(30, 58, 47, 0.1);
     }
 
-    /* Correct number: turns green and stays green */
     .num-tile.tile-done {
       background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
       color: #ffffff;
       border-color: #16a34a;
       box-shadow: 0 5px 0 #15803d, 0 8px 16px rgba(22, 163, 74, 0.28);
       text-shadow: 0 2px 0 rgba(21, 128, 61, 0.45);
+    }
+
+    .tile-star {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      font-size: 0.78rem;
+      color: #fef08a;
+      pointer-events: none;
+      line-height: 1;
     }
 
     .num-tile.tile-pop {
@@ -67,7 +433,6 @@
       100% { transform: scale(1) rotate(0deg); }
     }
 
-    /* Wrong next number: blinks red */
     .num-tile.tile-wrong {
       animation: tileBlinkRed 0.85s ease-in-out;
     }
@@ -103,11 +468,80 @@
       80% { transform: translateX(-2px); }
     }
 
-    /* Dino idle and reaction animations */
-    .dino-stage {
-      background: radial-gradient(circle at 50% 35%, #eef9ff 0%, #dff4e8 60%, #fef5dc 100%);
+    /* Victory Banner */
+    .victory-banner {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #34d399;
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.14);
     }
 
+    .victory-banner.is-hidden {
+      display: none;
+    }
+
+    .victory-title {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--emerald-700);
+    }
+
+    .victory-sub {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #365f4b;
+    }
+
+    .play-again-btn {
+      padding: 10px 24px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--emerald-500);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 900;
+      box-shadow: 0 4px 0 var(--emerald-700);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .play-again-btn:hover {
+      background: var(--emerald-600);
+      transform: translateY(-2px);
+    }
+
+    .play-again-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* Footer */
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      padding: 0 4px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+    }
+
+    /* Dino Character Animations */
     @keyframes dinoIdleFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-4px) rotate(0.6deg); }
@@ -214,36 +648,7 @@
       animation: soundBar 0.45s ease-in-out infinite;
     }
 
-    .speech-bubble::before {
-      content: '';
-      position: absolute;
-      left: -10px;
-      top: 50%;
-      transform: translateY(-50%);
-      border-width: 9px 11px 9px 0;
-      border-style: solid;
-      border-color: transparent #d7e7d9 transparent transparent;
-    }
-
-    .speech-bubble::after {
-      content: '';
-      position: absolute;
-      left: -6px;
-      top: 50%;
-      transform: translateY(-50%);
-      border-width: 7px 9px 7px 0;
-      border-style: solid;
-      border-color: transparent #ffffff transparent transparent;
-    }
-
-    @media (max-width: 639px) {
-      .speech-bubble::before,
-      .speech-bubble::after {
-        display: none;
-      }
-    }
-
-    /* Confetti particles */
+    /* Confetti */
     .confetti-piece {
       position: absolute;
       width: 10px;
@@ -263,26 +668,74 @@
         transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.7);
       }
     }
+
+    /* Mobile Responsive Tuning */
+    @media (max-width: 639px) {
+      .hero-row {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .dino-svg {
+        width: 158px;
+        height: 148px;
+      }
+
+      .speech-bubble::before,
+      .speech-bubble::after {
+        display: none;
+      }
+
+      .dino-caption {
+        font-size: 1.05rem;
+      }
+
+      .dino-stage {
+        padding: 14px 12px 18px;
+        border-radius: 22px;
+      }
+
+      .number-grid {
+        gap: 8px;
+      }
+
+      .num-tile {
+        border-radius: 14px;
+        border-width: 2.5px;
+        box-shadow: 0 4px 0 #d4c29d, 0 6px 12px rgba(30, 58, 47, 0.12);
+      }
+
+      .progress-dot {
+        width: 20px;
+        height: 20px;
+        font-size: 0.68rem;
+      }
+
+      .footer-tip-kbd {
+        display: none;
+      }
+    }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5">
-  <div class="max-w-3xl mx-auto space-y-4">
+<body>
+  <div class="app-shell">
 
     <!-- Top Control Bar -->
-    <header class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl px-4 py-3 shadow-sm">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 font-black text-lg shrink-0">10</span>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">Dino's Counting Lesson</h1>
-          <p class="text-xs text-[var(--muted-foreground)]">Tap or type numbers 1 to 10 in order</p>
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">10</span>
+        <div class="brand-text">
+          <h1 class="brand-title">Dino's Counting Lesson</h1>
+          <p class="brand-sub">Tap numbers 1 to 10 in order</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="controls">
         <button
           id="mode-toggle"
           type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition cursor-pointer"
+          class="ctrl-btn"
           title="Switch between shuffled and in-order blocks"
         >
           Mode: Shuffled
@@ -291,7 +744,7 @@
         <button
           id="sound-toggle"
           type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer"
+          class="ctrl-btn is-voice"
           title="Mute or unmute Dino's Piper voice"
         >
           Voice: On
@@ -300,7 +753,7 @@
         <button
           id="new-round-btn"
           type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition cursor-pointer"
+          class="ctrl-btn is-primary"
         >
           New Round
         </button>
@@ -308,23 +761,22 @@
     </header>
 
     <!-- Main Game Stage -->
-    <main class="dino-stage relative overflow-hidden rounded-3xl border-2 border-emerald-200/80 shadow-md p-4 sm:p-6">
-      <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+    <main class="dino-stage">
+      <div id="confetti-layer" class="confetti-layer"></div>
 
       <!-- Dinosaur + Speech Bubble Area -->
-      <section class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mb-5">
-        <!-- Animated Talking Cartoon Dinosaur SVG -->
+      <section class="hero-row">
         <button
           id="dino-character-btn"
           type="button"
           aria-label="Tap Dino to hear instructions"
           title="Tap Dino!"
-          class="relative shrink-0 bg-transparent border-0 p-0 cursor-pointer focus:outline-none group"
+          class="dino-btn"
         >
           <svg
             id="dino-svg"
             viewBox="0 0 320 300"
-            class="w-44 h-40 sm:w-52 sm:h-48 drop-shadow-md transition-transform group-hover:scale-[1.03]"
+            class="dino-svg"
             role="img"
             aria-label="Friendly cartoon green dinosaur named Dino"
           >
@@ -359,11 +811,9 @@
             <g id="dino-body-rig">
               <!-- Wagging Tail -->
               <g id="dino-tail">
-                <!-- Tail Spikes -->
                 <path d="M214 203 C220 191, 232 193, 230 207 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
                 <path d="M234 210 C242 200, 252 203, 248 216 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
                 <path d="M252 213 C260 205, 267 209, 263 220 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="2.5" stroke-linejoin="round" />
-                <!-- Tail Shape -->
                 <path
                   d="M192 206 C224 214, 256 218, 282 195 C286 191, 290 197, 284 208 C268 238, 230 250, 188 242 Z"
                   fill="url(#dinoGreen)"
@@ -371,7 +821,6 @@
                   stroke-width="4.5"
                   stroke-linejoin="round"
                 />
-                <!-- Tail Belly Stripe -->
                 <path
                   d="M202 238 C236 244, 264 232, 279 207 C266 225, 240 232, 206 230 Z"
                   fill="url(#dinoBelly)"
@@ -406,7 +855,6 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
-              <!-- Left Toes -->
               <ellipse cx="116" cy="267" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
               <ellipse cx="126" cy="270" rx="6" ry="4.2" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
               <ellipse cx="137" cy="268" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
@@ -420,7 +868,6 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
-              <!-- Right Toes -->
               <ellipse cx="180" cy="268" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
               <ellipse cx="191" cy="270" rx="6" ry="4.2" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
               <ellipse cx="202" cy="267" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
@@ -453,15 +900,13 @@
                 <circle cx="255" cy="158" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
               </g>
 
-              <!-- Head Group (tilts & shakes independently) -->
+              <!-- Head Group -->
               <g id="dino-head-group">
-                <!-- Head Spikes -->
                 <path d="M148 45 C154 24, 174 26, 176 48 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
                 <path d="M178 51 C194 36, 212 46, 206 67 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
                 <path d="M206 72 C225 65, 236 80, 222 96 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
                 <path d="M220 102 C238 100, 244 116, 226 126 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
 
-                <!-- Cute Rounded Dino Head -->
                 <path
                   d="M92 108 C92 64, 126 42, 162 44 C202 46, 228 74, 226 112 C225 148, 198 172, 156 172 C110 172, 84 148, 86 122 C86 116, 89 112, 92 108 Z"
                   fill="url(#dinoGreen)"
@@ -470,48 +915,39 @@
                   stroke-linejoin="round"
                 />
 
-                <!-- Forehead Shine & Freckles -->
                 <ellipse cx="132" cy="64" rx="16" ry="7" fill="#B7F09B" opacity="0.55" transform="rotate(-14 132 64)" />
                 <circle cx="208" cy="116" r="4" fill="#439B33" opacity="0.55" />
                 <circle cx="215" cy="126" r="3" fill="#439B33" opacity="0.55" />
 
-                <!-- Rosy Cheeks -->
                 <ellipse cx="104" cy="126" rx="15" ry="9" fill="url(#cheekBlush)" />
                 <ellipse cx="198" cy="128" rx="16" ry="9" fill="url(#cheekBlush)" />
 
-                <!-- Eyebrows (expressive!) -->
                 <path id="brow-left" d="M108 78 Q119 70 130 76" fill="none" stroke="#245724" stroke-width="3.5" stroke-linecap="round" />
                 <path id="brow-right" d="M168 76 Q180 70 192 78" fill="none" stroke="#245724" stroke-width="3.5" stroke-linecap="round" />
 
-                <!-- Big Glossy Eyes -->
                 <g id="dino-eyes">
-                  <!-- Left Eye -->
                   <ellipse cx="120" cy="100" rx="15" ry="17" fill="#FFFFFF" stroke="#245724" stroke-width="3.2" />
                   <ellipse cx="122" cy="102" rx="10" ry="12" fill="#184222" />
                   <circle cx="117" cy="96" r="4.5" fill="#FFFFFF" />
                   <circle cx="126" cy="108" r="2.2" fill="#FFFFFF" />
 
-                  <!-- Right Eye -->
                   <ellipse cx="176" cy="102" rx="16" ry="18" fill="#FFFFFF" stroke="#245724" stroke-width="3.2" />
                   <ellipse cx="174" cy="104" rx="10.5" ry="12.5" fill="#184222" />
                   <circle cx="169" cy="98" r="4.8" fill="#FFFFFF" />
                   <circle cx="179" cy="110" r="2.3" fill="#FFFFFF" />
                 </g>
 
-                <!-- Blink Eyelids (hidden unless blinking) -->
                 <g id="dino-eyelids" opacity="0">
                   <path d="M104 100 Q120 112 136 100" fill="none" stroke="#245724" stroke-width="4" stroke-linecap="round" />
                   <path d="M159 102 Q176 114 193 102" fill="none" stroke="#245724" stroke-width="4" stroke-linecap="round" />
                 </g>
 
-                <!-- Cute Snout & Nostrils -->
                 <path d="M126 116 Q142 108 158 116" fill="none" stroke="#368030" stroke-width="2.5" stroke-linecap="round" opacity="0.5" />
                 <ellipse cx="133" cy="121" rx="3" ry="2.2" fill="#245724" transform="rotate(-15 133 121)" />
                 <ellipse cx="151" cy="121" rx="3" ry="2.2" fill="#245724" transform="rotate(15 151 121)" />
 
-                <!-- ANIMATED TALKING MOUTH (driven in real-time by Piper audio amplitude!) -->
+                <!-- Animated Talking Mouth -->
                 <g id="dino-mouth-group">
-                  <!-- Mouth cavity (scales open dynamically) -->
                   <path
                     id="dino-mouth-cavity"
                     d="M122 136 Q150 144 178 136 Q170 146 150 146 Q130 146 122 136 Z"
@@ -520,7 +956,6 @@
                     stroke-width="3.4"
                     stroke-linejoin="round"
                   />
-                  <!-- Cute Pink Tongue (clipped/positioned dynamically inside mouth) -->
                   <ellipse
                     id="dino-tongue"
                     cx="150"
@@ -530,7 +965,6 @@
                     fill="#FF7B8E"
                     opacity="0"
                   />
-                  <!-- Upper lip smile line -->
                   <path
                     id="dino-upper-lip"
                     d="M118 134 Q150 146 182 134"
@@ -546,76 +980,46 @@
         </button>
 
         <!-- Speech Bubble + Progress -->
-        <div class="flex-1 w-full max-w-md space-y-3">
-          <div
-            id="speech-bubble"
-            class="speech-bubble relative bg-white text-emerald-950 border-2 border-emerald-200 rounded-2xl px-4 py-3.5 shadow-sm transition-colors"
-          >
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Dino says</span>
-                <div id="talking-waves" class="flex items-center gap-1 opacity-0 transition-opacity" aria-hidden="true">
+        <div class="speech-col">
+          <div id="speech-bubble" class="speech-bubble">
+            <div class="bubble-header">
+              <div class="bubble-label-group">
+                <span class="bubble-label">Dino says</span>
+                <div id="talking-waves" class="talking-waves" aria-hidden="true">
                   <span class="sound-wave-bar" style="animation-delay: 0ms;"></span>
                   <span class="sound-wave-bar" style="animation-delay: 120ms;"></span>
                   <span class="sound-wave-bar" style="animation-delay: 240ms;"></span>
                 </div>
               </div>
-              <button
-                id="hear-dino-btn"
-                type="button"
-                class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition cursor-pointer"
-              >
-                Hear Dino
-              </button>
+              <button id="hear-dino-btn" type="button" class="hear-btn">Hear Dino</button>
             </div>
-            <p id="dino-caption" class="text-lg sm:text-xl font-extrabold leading-snug text-emerald-950">
-              Tap the numbers in order, 1 to 10!
-            </p>
+            <p id="dino-caption" class="dino-caption">Tap the numbers in order, 1 to 10!</p>
           </div>
 
-          <!-- Progress Dots (1..10) -->
-          <div class="bg-white/80 backdrop-blur-sm border border-emerald-200/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <span id="next-hint-label" class="text-xs font-bold text-emerald-900 shrink-0">
-              Done: <span id="progress-count" class="tabular-nums">0</span> / 10
-            </span>
-            <div id="progress-dots" class="flex items-center gap-1.5 flex-wrap justify-end" aria-label="Progress through 10 numbers"></div>
+          <div class="progress-bar">
+            <span class="progress-text">Done: <span id="progress-count">0</span> / 10</span>
+            <div id="progress-dots" class="progress-dots" aria-label="Progress through 10 numbers"></div>
           </div>
         </div>
       </section>
 
       <!-- 10 Number Squares Grid -->
       <section aria-label="Number blocks 1 to 10">
-        <div
-          id="number-grid"
-          class="grid grid-cols-5 gap-2.5 sm:gap-4 max-w-2xl mx-auto"
-        ></div>
+        <div id="number-grid" class="number-grid"></div>
       </section>
 
-      <!-- Victory Banner (revealed when 1–10 completed) -->
-      <section
-        id="victory-banner"
-        class="hidden mt-5 bg-white/95 border-2 border-emerald-400 rounded-2xl p-4 text-center shadow-md"
-      >
-        <p class="text-xl sm:text-2xl font-black text-emerald-700 mb-1">
-          Yay! You counted 1 to 10!
-        </p>
-        <p class="text-sm font-semibold text-emerald-900/75 mb-3">
-          Dino is so proud of you! Want to play another round?
-        </p>
-        <button
-          id="play-again-btn"
-          type="button"
-          class="px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md transition transform hover:scale-105 cursor-pointer"
-        >
-          Play Again!
-        </button>
+      <!-- Victory Banner -->
+      <section id="victory-banner" class="victory-banner is-hidden">
+        <p class="victory-title">Yay! You counted 1 to 10!</p>
+        <p class="victory-sub">Dino is so proud of you! Want to play another round?</p>
+        <button id="play-again-btn" type="button" class="play-again-btn">Play Again!</button>
       </section>
     </main>
 
-    <!-- Subtle Footer Tip -->
-    <footer class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1">
-      <span>Tip: Tap any block or press keys <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">9</kbd> &amp; <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">0</kbd> (for 10).</span>
-      <span id="voice-status" class="font-medium">Piper TTS voice ready</span>
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <span class="footer-tip-kbd">Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>9</kbd> &amp; <kbd>0</kbd> (for 10).</span>
+      <span>Offline Piper TTS voice ready</span>
     </footer>
   </div>
 
@@ -630,7 +1034,6 @@
     let completed = new Set();
     let tileOrder = [];
     let roundFinished = false;
-    let recentOneTimestamp = 0;
 
     // --- Audio + Real-time Lip Sync Engine ---
     let audioCtx = null;
@@ -663,6 +1066,7 @@
     const newRoundBtn = document.getElementById('new-round-btn');
     const playAgainBtn = document.getElementById('play-again-btn');
     const dinoCharacterBtn = document.getElementById('dino-character-btn');
+    const hearDinoBtn = document.getElementById('hear-dino-btn');
 
     function ensureAudioContext() {
       if (!audioCtx) {
@@ -703,7 +1107,6 @@
       }
     }
 
-    // Gentle synthesized feedback chime (quiet, complements Dino's voice)
     function playMiniChime(isCorrect) {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
@@ -714,8 +1117,8 @@
       osc.type = isCorrect ? 'triangle' : 'sine';
 
       if (isCorrect) {
-        osc.frequency.setValueAtTime(523.25, now); // C5
-        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12); // G5
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
         gain.gain.setValueAtTime(0.08, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       } else {
@@ -731,17 +1134,15 @@
       osc.stop(now + 0.24);
     }
 
-    // Update Dino's SVG mouth geometry from openness [0.0 .. 1.0]
     function renderMouth(openness) {
       const o = Math.max(0, Math.min(1, openness));
       if (o < 0.06) {
-        // Happy closed smile
         mouthCavity.setAttribute('d', 'M122 135 Q150 146 178 135 Q150 146 122 135 Z');
         mouthCavity.setAttribute('opacity', '0');
         dinoTongue.setAttribute('opacity', '0');
         upperLip.setAttribute('d', 'M118 134 Q150 148 182 134');
       } else {
-        const drop = 10 + o * 26;       // lower jaw drop (10..36 px)
+        const drop = 10 + o * 26;
         const lipArch = 134 + (1 - o) * 6;
         const bottomY = 140 + drop;
         const leftX = 122 + (1 - o) * 4;
@@ -757,7 +1158,6 @@
         );
         mouthCavity.setAttribute('opacity', '1');
 
-        // Tongue sits cleanly inside the lower mouth cavity
         const tongueRy = Math.max(2.2, o * 7.2);
         const tongueCy = bottomY - tongueRy - 2.5;
         dinoTongue.setAttribute('cy', tongueCy.toFixed(1));
@@ -775,7 +1175,7 @@
     function setDinoMood(mood) {
       dinoSvg.classList.remove('is-oops', 'is-celebrating');
       if (mood === 'oops') {
-        void dinoSvg.offsetWidth; // restart head-shake animation
+        void dinoSvg.offsetWidth;
         dinoSvg.classList.add('is-oops');
         browLeft.setAttribute('d', 'M108 82 Q119 76 130 72');
         browRight.setAttribute('d', 'M168 72 Q180 76 192 82');
@@ -831,10 +1231,8 @@
             sumSq += v * v;
           }
           const rms = Math.sqrt(sumSq / timeData.length);
-          // Map speech RMS cleanly to [0..1]
           targetOpen = Math.min(1, Math.max(0, (rms - 0.015) * 5.2));
         } else {
-          // Smooth synthetic syllable wobble if muted or fallback
           const elapsed = now - startTime;
           if (elapsed >= fallbackDurationMs) {
             finishVisualSpeech(mySeq);
@@ -843,7 +1241,6 @@
           targetOpen = 0.25 + 0.65 * Math.abs(Math.sin(elapsed * 0.018)) * Math.abs(Math.cos(elapsed * 0.007));
         }
 
-        // Smooth attack / release so mouth moves organically
         const alpha = targetOpen > mouthOpenSmoothed ? 0.45 : 0.28;
         mouthOpenSmoothed += (targetOpen - mouthOpenSmoothed) * alpha;
         renderMouth(mouthOpenSmoothed);
@@ -866,25 +1263,18 @@
       renderMouth(0);
     }
 
-    // Play a Piper TTS voice clip (with automatic real-time mouth lip-sync)
     async function dinoSpeak(clipKey, captionText, { mood = 'neutral', bubbleTone = 'normal', onDone = null } = {}) {
       stopCurrentSpeech();
       const mySeq = speechSeqId;
 
       dinoCaption.textContent = captionText;
-      speechBubble.classList.remove('border-emerald-200', 'border-rose-300', 'bg-rose-50', 'border-emerald-400', 'bg-emerald-50');
-      if (bubbleTone === 'wrong') {
-        speechBubble.classList.add('border-rose-300', 'bg-rose-50');
-      } else if (bubbleTone === 'win') {
-        speechBubble.classList.add('border-emerald-400', 'bg-emerald-50');
-      } else {
-        speechBubble.classList.add('border-emerald-200');
-      }
+      speechBubble.classList.remove('tone-wrong', 'tone-win');
+      if (bubbleTone === 'wrong') speechBubble.classList.add('tone-wrong');
+      if (bubbleTone === 'win') speechBubble.classList.add('tone-win');
 
       setDinoMood(mood);
 
       if (!soundEnabled) {
-        // Still animate Dino's mouth visibly when muted!
         const estMs = Math.max(700, captionText.length * 48);
         startLipSyncLoop(mySeq, null, estMs);
         setTimeout(() => {
@@ -923,7 +1313,6 @@
         return;
       }
 
-      // HTML5 Audio fallback if Web Audio unavailable
       const dataUrl = PIPER_VOICES[clipKey];
       if (dataUrl) {
         const audio = new Audio(dataUrl);
@@ -942,7 +1331,6 @@
       }
     }
 
-    // Periodic friendly eye blink
     function scheduleBlink() {
       const delay = 2600 + Math.random() * 2800;
       setTimeout(() => {
@@ -956,7 +1344,6 @@
       }, delay);
     }
 
-    // Celebration confetti burst
     function launchConfetti() {
       confettiLayer.innerHTML = '';
       const colors = ['#22c55e', '#f59e0b', '#38bdf8', '#fb7185', '#facc15', '#34d399'];
@@ -977,18 +1364,12 @@
       }, 2000);
     }
 
-    // --- Progress & Grid Rendering ---
     function renderProgress() {
       progressCount.textContent = String(completed.size);
       progressDots.innerHTML = '';
       for (let n = 1; n <= 10; n++) {
         const dot = document.createElement('span');
-        const isDone = completed.has(n);
-        dot.className =
-          'inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-extrabold transition-all ' +
-          (isDone
-            ? 'bg-emerald-500 text-white scale-105 shadow-sm'
-            : 'bg-emerald-100 text-emerald-700/70');
+        dot.className = 'progress-dot' + (completed.has(n) ? ' is-done' : '');
         dot.textContent = String(n);
         progressDots.appendChild(dot);
       }
@@ -997,7 +1378,6 @@
     function buildTileOrder() {
       const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
       if (!shuffledMode) return arr;
-      // Fisher-Yates shuffle (ensure it's not trivially sorted)
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -1008,6 +1388,14 @@
       return arr;
     }
 
+    function addStarBadge(tileEl) {
+      if (tileEl.querySelector('.tile-star')) return;
+      const badge = document.createElement('span');
+      badge.className = 'tile-star';
+      badge.textContent = '★';
+      tileEl.appendChild(badge);
+    }
+
     function renderGrid() {
       numberGrid.innerHTML = '';
       for (const n of tileOrder) {
@@ -1015,7 +1403,7 @@
         btn.type = 'button';
         btn.dataset.num = String(n);
         btn.id = `tile-${n}`;
-        btn.className = 'num-tile text-3xl sm:text-4xl';
+        btn.className = 'num-tile';
         btn.setAttribute('aria-label', `Number ${n}`);
 
         const label = document.createElement('span');
@@ -1035,19 +1423,9 @@
       }
     }
 
-    function addStarBadge(tileEl) {
-      if (tileEl.querySelector('.tile-star')) return;
-      const badge = document.createElement('span');
-      badge.className = 'tile-star absolute top-1.5 right-2 text-xs sm:text-sm text-yellow-200 pointer-events-none';
-      badge.textContent = '★';
-      tileEl.appendChild(badge);
-    }
-
-    // --- Core Lesson 1 Logic ---
     function handleNumberTap(n, tileEl) {
       ensureAudioContext();
 
-      // Already solved green square: gently repeat number without error
       if (completed.has(n)) {
         tileEl.classList.remove('tile-pop');
         void tileEl.offsetWidth;
@@ -1057,7 +1435,6 @@
       }
 
       if (n === expectedNumber) {
-        // RIGHT NUMBER: turn square green + Dino says the number out loud!
         completed.add(n);
         expectedNumber++;
 
@@ -1075,7 +1452,7 @@
             mood: 'happy',
             bubbleTone: 'win',
             onDone: () => {
-              victoryBanner.classList.remove('hidden');
+              victoryBanner.classList.remove('is-hidden');
               launchConfetti();
               dinoSpeak('win', 'Yay! You did it! One through ten! Great job!', {
                 mood: 'happy',
@@ -1087,9 +1464,8 @@
           dinoSpeak(`num_${n}`, `${n}!`, { mood: 'neutral' });
         }
       } else {
-        // WRONG NEXT NUMBER: blink red + Dino says "No, x isn't next!"
         tileEl.classList.remove('tile-wrong');
-        void tileEl.offsetWidth; // restart red blink animation cleanly
+        void tileEl.offsetWidth;
         tileEl.classList.add('tile-wrong');
 
         playMiniChime(false);
@@ -1106,7 +1482,7 @@
       completed = new Set();
       roundFinished = false;
       tileOrder = buildTileOrder();
-      victoryBanner.classList.add('hidden');
+      victoryBanner.classList.add('is-hidden');
       setDinoMood('neutral');
       renderProgress();
       renderGrid();
@@ -1115,28 +1491,9 @@
         dinoSpeak('intro', "Hi! I'm Dino! Tap the numbers in order, from 1 to 10!");
       } else {
         dinoCaption.textContent = 'Tap the numbers in order, 1 to 10!';
-        speechBubble.classList.remove('border-rose-300', 'bg-rose-50', 'border-emerald-400', 'bg-emerald-50');
-        speechBubble.classList.add('border-emerald-200');
+        speechBubble.classList.remove('tone-wrong', 'tone-win');
       }
     }
-
-    // --- Event Listeners ---
-    modeToggle.addEventListener('click', () => {
-      shuffledMode = !shuffledMode;
-      modeToggle.textContent = shuffledMode ? 'Mode: Shuffled' : 'Mode: In Order';
-      startNewRound(false);
-    });
-
-    soundToggle.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundToggle.textContent = soundEnabled ? 'Voice: On' : 'Voice: Muted';
-      if (!soundEnabled) {
-        stopCurrentSpeech();
-      }
-    });
-
-    newRoundBtn.addEventListener('click', () => startNewRound(true));
-    playAgainBtn.addEventListener('click', () => startNewRound(true));
 
     function speakDinoGreeting() {
       ensureAudioContext();
@@ -1151,18 +1508,28 @@
       }
     }
 
-    dinoCharacterBtn.addEventListener('click', speakDinoGreeting);
-    document.getElementById('hear-dino-btn').addEventListener('click', speakDinoGreeting);
+    modeToggle.addEventListener('click', () => {
+      shuffledMode = !shuffledMode;
+      modeToggle.textContent = shuffledMode ? 'Mode: Shuffled' : 'Mode: In Order';
+      startNewRound(false);
+    });
 
-    // Keyboard support: 1-9 for 1-9, 0 (or 1 then 0 when 10 is next) for 10
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? 'Voice: On' : 'Voice: Muted';
+      if (!soundEnabled) stopCurrentSpeech();
+    });
+
+    newRoundBtn.addEventListener('click', () => startNewRound(true));
+    playAgainBtn.addEventListener('click', () => startNewRound(true));
+    dinoCharacterBtn.addEventListener('click', speakDinoGreeting);
+    hearDinoBtn.addEventListener('click', speakDinoGreeting);
+
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key >= '1' && e.key <= '9') {
         const num = Number(e.key);
-        if (num === 1 && completed.has(1) && expectedNumber === 10) {
-          recentOneTimestamp = performance.now();
-          return;
-        }
+        if (num === 1 && completed.has(1) && expectedNumber === 10) return;
         const tile = document.getElementById(`tile-${num}`);
         if (tile) handleNumberTap(num, tile);
       } else if (e.key === '0') {
@@ -1171,7 +1538,6 @@
       }
     });
 
-    // Initialize game
     renderMouth(0);
     scheduleBlink();
     startNewRound(false);

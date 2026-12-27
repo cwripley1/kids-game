@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+def resolvedVersionCode = (project.findProperty('appVersionCode') ?: '1') as Integer
+def resolvedVersionName = (project.findProperty('appVersionName') ?: '0.1.0') as String
+
+android {
+    namespace 'io.github.cwripley1.kidsgame'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.cwripley1.kidsgame'
+        minSdk 24
+        targetSdk 35
+        versionCode resolvedVersionCode
+        versionName resolvedVersionName
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv('ANDROID_KEYSTORE_PATH')
+            if (ksPath != null && !ksPath.isEmpty()) {
+                storeFile file(ksPath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            def ksPath = System.getenv('ANDROID_KEYSTORE_PATH')
+            if (ksPath != null && !ksPath.isEmpty()) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
