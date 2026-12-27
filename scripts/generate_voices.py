@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
-"""Generate warm, kid-friendly dinosaur voice clips using Kokoro-82M (kokoro-onnx)."""
+"""Generate warm, kid-friendly cartoon dragon voice clips using Gemini 3.8 Flash TTS (Sparky)."""
 
 from __future__ import annotations
 
 import argparse
 import base64
 import json
+import os
+import re
 import subprocess
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
-import soundfile as sf
-
-MODEL_RELEASE_BASE = (
-    "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
-)
-MODEL_FILE = "kokoro-v1.0.onnx"
-VOICES_FILE = "voices-v1.0.bin"
-
-DEFAULT_VOICE = "am_puck"
+MODEL = "gemini-3.8-flash-lite-tts"
+DEFAULT_VOICE = "voice_4sn1ogob93yf"  # Sparky (Playful Baby Dragon)
+API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
 NUMBER_WORDS = {
     1: "one",
@@ -34,39 +32,128 @@ NUMBER_WORDS = {
 }
 
 
-def build_lines() -> dict[str, tuple[str, float]]:
-    """Return mapping of clip key -> (text, speed)."""
-    lines: dict[str, tuple[str, float]] = {
-        "intro": ("Hi! I'm Dino! Tap the numbers in order, from one to ten!", 0.96),
-        "intro_5": ("Hi! I'm Dino! Tap the numbers in order, from one to five!", 0.96),
-        "win": ("Yay! You did it! One through ten! Great job!", 0.96),
-        "win_5": ("Yay! You did it! One through five! Great job!", 0.96),
+def build_lines() -> dict[str, tuple[str, str]]:
+    """Return mapping of clip key -> (text, speech_metadata style)."""
+    lines: dict[str, tuple[str, str]] = {
+        "intro": (
+            "Hi! I'm Dino! Tap the numbers in order, from one to ten!",
+            "cheerful, playful, bubbly, and welcoming for little kids",
+        ),
+        "intro_5": (
+            "Hi! I'm Dino! Tap the numbers in order, from one to five!",
+            "cheerful, playful, bubbly, and welcoming for little kids",
+        ),
+        "win": (
+            "Yay! You did it! One through ten! Great job!",
+            "excited, joyful, celebratory, and encouraging for little kids",
+        ),
+        "win_5": (
+            "Yay! You did it! One through five! Great job!",
+            "excited, joyful, celebratory, and encouraging for little kids",
+        ),
     }
     for n, word in NUMBER_WORDS.items():
-        lines[f"num_{n}"] = (f"{word.capitalize()}!", 0.90)
-        lines[f"correct_{n}"] = (f"{word.capitalize()}! Correct!", 0.94)
-        lines[f"wrong_{n}"] = (f"No, {word} isn't next!", 0.95)
+        lines[f"num_{n}"] = (
+            f"{word.capitalize()}!",
+            "bright, cheerful, crisp, and enthusiastic for little kids",
+        )
+        lines[f"correct_{n}"] = (
+            f"{word.capitalize()}! Correct!",
+            "bright, cheerful, crisp, and celebratory for little kids",
+        )
+        lines[f"wrong_{n}"] = (
+            f"No, {word} isn't next!",
+            "playful, gentle, friendly, and encouraging, never stern",
+        )
     return lines
 
 
-def ensure_models(model_dir: Path) -> tuple[Path, Path]:
-    model_dir.mkdir(parents=True, exist_ok=True)
-    model_path = model_dir / MODEL_FILE
-    voices_path = model_dir / VOICES_FILE
+def load_api_key(project_root: Path) -> str:
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if key:
+        return key
+    for filename in (".env.local", ".env", ".envrc"):
+        env_path = project_root / filename
+        if not env_path.exists():
+            continue
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            match = re.match(r"^(?:export\s+)?GEMINI_API_KEY\s*=\s*(.+)$", line)
+            if match:
+                val = match.group(1).strip().strip('"').strip("'")
+                if val:
+                    return val
+    raise RuntimeError("GEMINI_API_KEY not found in environment, .env.local, .env, or .envrc")
 
-    for filename, target in [(MODEL_FILE, model_path), (VOICES_FILE, voices_path)]:
-        if not target.exists() or target.stat().st_size == 0:
-            url = f"{MODEL_RELEASE_BASE}/{filename}"
-            print(f"Downloading {url} -> {target}", flush=True)
-            urllib.request.urlretrieve(url, target)
 
-    return model_path, voices_path
+def extract_audio_b64(interaction: dict) -> str:
+    if isinstance(interaction.get("output_audio"), dict) and interaction["output_audio"].get("data"):
+        return interaction["output_audio"]["data"]
+    for item in reversed(interaction.get("outputs") or []):
+        if item.get("type") == "audio" and item.get("data"):
+            return item["data"]
+    for step in reversed(interaction.get("steps") or []):
+        for item in reversed(step.get("content") or []):
+            if item.get("type") == "audio" and item.get("data"):
+                return item["data"]
+    raise RuntimeError(f"No audio block found in Gemini response: {list(interaction.keys())}")
+
+
+def synthesize_clip(api_key: str, model: str, voice_id: str, text: str, style: str) -> bytes:
+    payload = json.dumps({
+        "model": model,
+        "input": [{
+            "type": "user_input",
+            "content": [{
+                "type": "text",
+                "text": text,
+                "annotations": [{
+                    "type": "speech_metadata",
+                    "style": style,
+                }],
+            }],
+        }],
+        "response_format": {"type": "audio"},
+        "generation_config": {
+            "speech_config": [{"voice": voice_id}],
+        },
+    }).encode("utf-8")
+
+    for attempt in range(1, 7):
+        req = urllib.request.Request(
+            API_URL,
+            data=payload,
+            headers={
+                "x-goog-api-key": api_key,
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                return base64.b64decode(extract_audio_b64(data))
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            if exc.code == 429 and "per day" not in body.lower() and attempt < 6:
+                m = re.search(r"retry in\s+(\d+(?:\.\d+)?)s", body, re.I)
+                wait_sec = (int(float(m.group(1))) + 2) if m else 22
+                print(f"Rate limited (429), retrying in {wait_sec}s (attempt {attempt}/6)...", flush=True)
+                time.sleep(wait_sec)
+                continue
+            raise RuntimeError(f"Gemini TTS error ({exc.code}): {body[:400]}") from exc
+
+    raise RuntimeError("Exceeded retry attempts for Gemini TTS")
 
 
 def synthesize_all(
     out_dir: Path,
-    model_dir: Path,
-    voice_name: str,
+    api_key: str,
+    model: str,
+    voice_id: str,
+    delay_sec: float,
     only_missing: bool = False,
 ) -> None:
     raw_dir = out_dir / "wav_raw"
@@ -79,30 +166,16 @@ def synthesize_all(
         key for key in lines if not (only_missing and (mp3_dir / f"{key}.mp3").exists())
     ]
 
-    kokoro = None
-    if need_generate:
-        from kokoro_onnx import Kokoro
-
-        model_path, voices_path = ensure_models(model_dir)
-        kokoro = Kokoro(str(model_path), str(voices_path))
-
     manifest: dict[str, str] = {}
 
-    for key, (text, speed) in lines.items():
+    for idx, (key, (text, style)) in enumerate(lines.items()):
         raw_wav = raw_dir / f"{key}.wav"
         mp3_file = mp3_dir / f"{key}.mp3"
 
-        if key in need_generate and kokoro is not None:
-            samples, sr = kokoro.create(
-                text,
-                voice=voice_name,
-                speed=speed,
-                lang="en-us",
-                trim=True,
-            )
-            sf.write(str(raw_wav), samples, sr)
+        if key in need_generate:
+            wav_bytes = synthesize_clip(api_key, model, voice_id, text, style)
+            raw_wav.write_bytes(wav_bytes)
 
-            # Clean loudness normalization only — no pitch/tempo distortion!
             subprocess.run(
                 [
                     "ffmpeg",
@@ -123,10 +196,9 @@ def synthesize_all(
                 ],
                 check=True,
             )
-            print(
-                f"Generated {key} ({voice_name}): {mp3_file.stat().st_size} bytes — {text}",
-                flush=True,
-            )
+            print(f"Generated {key} ({voice_id}): {mp3_file.stat().st_size} bytes — {text}", flush=True)
+            if delay_sec > 0 and idx < len(lines) - 1:
+                time.sleep(delay_sec)
         else:
             print(f"Kept existing {key}: {mp3_file.stat().st_size} bytes", flush=True)
 
@@ -134,13 +206,15 @@ def synthesize_all(
         manifest[key] = f"data:audio/mpeg;base64,{b64}"
 
     manifest_path = out_dir / "voices.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2))
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"Wrote {manifest_path} ({manifest_path.stat().st_size:,} bytes)", flush=True)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Generate Dino voice clips with Kokoro-82M.")
-    parser.add_argument("--voice", default=DEFAULT_VOICE, help="Kokoro voice name (default: am_puck)")
+    parser = argparse.ArgumentParser(description="Generate Dino voice clips with Gemini 3.8 TTS.")
+    parser.add_argument("--model", default=MODEL, help=f"Gemini TTS model (default: {MODEL})")
+    parser.add_argument("--voice", default=DEFAULT_VOICE, help=f"Gemini voice ID (default: {DEFAULT_VOICE})")
+    parser.add_argument("--delay", type=float, default=6.0, help="Seconds between requests (default: 6)")
     parser.add_argument(
         "--only-missing",
         action="store_true",
@@ -149,6 +223,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     project_root = Path(__file__).resolve().parent.parent
+    api_key = load_api_key(project_root)
     out_dir = project_root / "assets" / "audio"
-    model_dir = Path("/home/antigravity/.cache/kokoro-onnx")
-    synthesize_all(out_dir, model_dir, args.voice, only_missing=args.only_missing)
+    synthesize_all(out_dir, api_key, args.model, args.voice, args.delay, only_missing=args.only_missing)

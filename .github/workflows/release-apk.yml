@@ -87,5 +87,5 @@ jobs:
           else
             gh release create "$TAG" "$APK_OUT" \
               --title "Dino Numbers ${TAG}" \
-              --notes "Dino's Number Adventure (${TAG}) — Lesson 1: Counting 1 to 10 with animated talking dinosaur and offline Kokoro-82M voices. Install directly on Android via Obtainium or download the APK below."
+              --notes "Dino's Number Adventure (${TAG}) — Lesson 1: Counting 1 to 10 with animated talking dinosaur and offline Sparky dragon voices (Gemini 3.8 TTS). Install directly on Android via Obtainium or download the APK below."
           fi
