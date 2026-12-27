@@ -362,7 +362,14 @@
       box-shadow: 0 2px 5px rgba(34, 197, 94, 0.3);
     }
 
-    /* 10 Number Squares Grid */
+    .progress-dot.is-next {
+      background: #fef3c7;
+      color: #b45309;
+      box-shadow: 0 0 0 2px #f59e0b;
+      transform: scale(1.08);
+    }
+
+    /* Number Squares Grid */
     .number-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -371,15 +378,37 @@
       margin: 0 auto;
     }
 
+    .number-grid.is-range-5 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      max-width: 540px;
+      gap: 16px;
+    }
+
+    /* 3 big cards on top row, 2 centered big cards on bottom row for 1-5 starter mode */
+    .number-grid.is-range-5 .num-tile {
+      grid-column: span 2;
+      aspect-ratio: 1 / 1.06;
+    }
+
+    .number-grid.is-range-5 .num-tile:nth-child(4) {
+      grid-column: 2 / span 2;
+    }
+
+    .number-grid.is-range-5 .num-tile:nth-child(5) {
+      grid-column: 4 / span 2;
+    }
+
     .num-tile {
       position: relative;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      aspect-ratio: 1 / 1;
-      min-height: 60px;
+      gap: 6px;
+      aspect-ratio: 1 / 1.12;
+      min-height: 76px;
+      padding: 8px 6px 10px;
       border-radius: 18px;
-      font-size: clamp(1.65rem, 6.5vw, 2.5rem);
       font-weight: 900;
       user-select: none;
       -webkit-user-select: none;
@@ -389,11 +418,85 @@
       transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
                   background-color 0.2s ease,
                   border-color 0.2s ease,
-                  box-shadow 0.12s ease;
+                  box-shadow 0.2s ease;
       background: linear-gradient(180deg, #ffffff 0%, #fff8eb 100%);
       color: #1e3a2f;
       border: 3px solid #e2d5b8;
       box-shadow: 0 6px 0 #d4c29d, 0 10px 18px rgba(30, 58, 47, 0.12);
+    }
+
+    .tile-num {
+      font-size: clamp(1.55rem, 6vw, 2.4rem);
+      line-height: 1;
+    }
+
+    .number-grid.is-range-5 .tile-num {
+      font-size: clamp(2.1rem, 8.5vw, 3.15rem);
+    }
+
+    /* Counting Dots under each number */
+    .tile-dots {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 22px;
+      pointer-events: none;
+    }
+
+    .tile-dot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .count-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #f59e0b;
+      box-shadow: inset 0 -1.5px 0 rgba(180, 83, 9, 0.35);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .number-grid.is-range-5 .tile-dots {
+      gap: 6px;
+      min-height: 28px;
+    }
+
+    .number-grid.is-range-5 .tile-dot-row {
+      gap: 6px;
+    }
+
+    .number-grid.is-range-5 .count-dot {
+      width: 12px;
+      height: 12px;
+    }
+
+    .num-tile.tile-done .count-dot {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 1px 2px rgba(21, 128, 61, 0.35);
+    }
+
+    /* Gentle Glow Hint on the next expected tile */
+    .num-tile.tile-hint {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffdf2 0%, #fef3c7 100%);
+      box-shadow: 0 6px 0 #d97706, 0 0 0 5px rgba(245, 158, 11, 0.28), 0 12px 22px rgba(245, 158, 11, 0.24);
+      animation: tileHintGlow 1.75s ease-in-out infinite;
+    }
+
+    @keyframes tileHintGlow {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        box-shadow: 0 6px 0 #d97706, 0 0 0 4px rgba(245, 158, 11, 0.24), 0 10px 18px rgba(245, 158, 11, 0.2);
+      }
+      50% {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 9px 0 #d97706, 0 0 0 8px rgba(245, 158, 11, 0.36), 0 14px 26px rgba(245, 158, 11, 0.32);
+      }
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -705,10 +808,45 @@
         gap: 8px;
       }
 
+      .number-grid.is-range-5 {
+        gap: 12px;
+      }
+
       .num-tile {
+        min-height: 70px;
+        gap: 4px;
+        padding: 6px 4px 8px;
         border-radius: 14px;
         border-width: 2.5px;
         box-shadow: 0 4px 0 #d4c29d, 0 6px 12px rgba(30, 58, 47, 0.12);
+      }
+
+      .tile-dots {
+        gap: 3px;
+        min-height: 18px;
+      }
+
+      .tile-dot-row {
+        gap: 3px;
+      }
+
+      .count-dot {
+        width: 7px;
+        height: 7px;
+      }
+
+      .number-grid.is-range-5 .tile-dots {
+        gap: 5px;
+        min-height: 26px;
+      }
+
+      .number-grid.is-range-5 .tile-dot-row {
+        gap: 5px;
+      }
+
+      .number-grid.is-range-5 .count-dot {
+        width: 11px;
+        height: 11px;
       }
 
       .progress-dot {
@@ -729,28 +867,46 @@
     <!-- Top Control Bar -->
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-badge">10</span>
+        <span id="brand-badge" class="brand-badge">5</span>
         <div class="brand-text">
           <h1 class="brand-title">Dino's Counting Lesson</h1>
-          <p class="brand-sub">Tap numbers 1 to 10 in order</p>
+          <p id="brand-sub" class="brand-sub">Tap numbers 1 to 5 in order</p>
         </div>
       </div>
 
       <div class="controls">
         <button
+          id="range-toggle"
+          type="button"
+          class="ctrl-btn"
+          title="Switch between 1–5 starter level and 1–10"
+        >
+          1–5
+        </button>
+
+        <button
           id="mode-toggle"
           type="button"
           class="ctrl-btn"
-          title="Switch between shuffled and in-order blocks"
+          title="Switch between in-order and shuffled blocks"
         >
-          Mode: Shuffled
+          Mode: In Order
+        </button>
+
+        <button
+          id="hint-toggle"
+          type="button"
+          class="ctrl-btn is-voice"
+          title="Show a gentle glow hint on the next number"
+        >
+          Hint: On
         </button>
 
         <button
           id="sound-toggle"
           type="button"
           class="ctrl-btn is-voice"
-          title="Mute or unmute Dino's Piper voice"
+          title="Mute or unmute Dino's voice"
         >
           Voice: On
         </button>
@@ -998,24 +1154,24 @@
               </div>
               <button id="hear-dino-btn" type="button" class="hear-btn">Hear Dino</button>
             </div>
-            <p id="dino-caption" class="dino-caption">Tap the numbers in order, 1 to 10!</p>
+            <p id="dino-caption" class="dino-caption">Tap the numbers in order, 1 to 5!</p>
           </div>
 
           <div class="progress-bar">
-            <span class="progress-text">Done: <span id="progress-count">0</span> / 10</span>
-            <div id="progress-dots" class="progress-dots" aria-label="Progress through 10 numbers"></div>
+            <span class="progress-text">Done: <span id="progress-count">0</span> / <span id="progress-total">5</span></span>
+            <div id="progress-dots" class="progress-dots" aria-label="Progress through numbers"></div>
           </div>
         </div>
       </section>
 
-      <!-- 10 Number Squares Grid -->
-      <section aria-label="Number blocks 1 to 10">
-        <div id="number-grid" class="number-grid"></div>
+      <!-- Number Squares Grid -->
+      <section aria-label="Number blocks">
+        <div id="number-grid" class="number-grid is-range-5"></div>
       </section>
 
       <!-- Victory Banner -->
       <section id="victory-banner" class="victory-banner is-hidden">
-        <p class="victory-title">Yay! You counted 1 to 10!</p>
+        <p id="victory-title" class="victory-title">Yay! You counted 1 to 5!</p>
         <p class="victory-sub">Dino is so proud of you! Want to play another round?</p>
         <button id="play-again-btn" type="button" class="play-again-btn">Play Again!</button>
       </section>
@@ -1023,22 +1179,39 @@
 
     <!-- Footer -->
     <footer class="footer-bar">
-      <span class="footer-tip-kbd">Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>9</kbd> &amp; <kbd>0</kbd> (for 10).</span>
-      <span>Offline Kokoro voice ready</span>
+      <span id="footer-tip-kbd" class="footer-tip-kbd">Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>5</kbd>.</span>
+      <span>Offline voice ready</span>
     </footer>
   </div>
 
   <script>
-    // Embedded Kokoro-82M voice clips (am_puck, clean 24kHz audio)
+    // Embedded voice clips (clean 24kHz audio)
     const PIPER_VOICES = /*__PIPER_VOICES_JSON__*/{};
 
-    // --- Game State ---
-    let shuffledMode = true;
+    // --- Game State (Toddler-friendly defaults: 1-5, In Order, Gentle Glow Hint On) ---
+    let maxNumber = 5;
+    let shuffledMode = false;
+    let hintEnabled = true;
     let soundEnabled = true;
     let expectedNumber = 1;
+    let wrongStreak = 0;
+    let autoHintActive = false;
     let completed = new Set();
     let tileOrder = [];
     let roundFinished = false;
+
+    const DOT_ROWS = {
+      1: [1],
+      2: [2],
+      3: [3],
+      4: [2, 2],
+      5: [3, 2],
+      6: [3, 3],
+      7: [4, 3],
+      8: [4, 4],
+      9: [5, 4],
+      10: [5, 5],
+    };
 
     // --- Audio + Real-time Lip Sync Engine ---
     let audioCtx = null;
@@ -1064,14 +1237,25 @@
     const numberGrid = document.getElementById('number-grid');
     const progressDots = document.getElementById('progress-dots');
     const progressCount = document.getElementById('progress-count');
+    const progressTotal = document.getElementById('progress-total');
+    const brandBadge = document.getElementById('brand-badge');
+    const brandSub = document.getElementById('brand-sub');
+    const footerTipKbd = document.getElementById('footer-tip-kbd');
     const victoryBanner = document.getElementById('victory-banner');
+    const victoryTitle = document.getElementById('victory-title');
     const confettiLayer = document.getElementById('confetti-layer');
+    const rangeToggle = document.getElementById('range-toggle');
     const modeToggle = document.getElementById('mode-toggle');
+    const hintToggle = document.getElementById('hint-toggle');
     const soundToggle = document.getElementById('sound-toggle');
     const newRoundBtn = document.getElementById('new-round-btn');
     const playAgainBtn = document.getElementById('play-again-btn');
     const dinoCharacterBtn = document.getElementById('dino-character-btn');
     const hearDinoBtn = document.getElementById('hear-dino-btn');
+
+    function resolveClipKey(preferredKey, fallbackKey) {
+      return PIPER_VOICES[preferredKey] ? preferredKey : fallbackKey;
+    }
 
     function ensureAudioContext() {
       if (!audioCtx) {
@@ -1369,19 +1553,39 @@
       }, 2000);
     }
 
+    function updateRangeUI() {
+      brandBadge.textContent = String(maxNumber);
+      brandSub.textContent = `Tap numbers 1 to ${maxNumber} in order`;
+      progressTotal.textContent = String(maxNumber);
+      victoryTitle.textContent = `Yay! You counted 1 to ${maxNumber}!`;
+      rangeToggle.textContent = maxNumber === 5 ? '1–5' : '1–10';
+      numberGrid.classList.toggle('is-range-5', maxNumber === 5);
+      footerTipKbd.innerHTML = maxNumber === 5
+        ? 'Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>5</kbd>.'
+        : 'Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>9</kbd> &amp; <kbd>0</kbd> (for 10).';
+    }
+
     function renderProgress() {
       progressCount.textContent = String(completed.size);
+      progressTotal.textContent = String(maxNumber);
       progressDots.innerHTML = '';
-      for (let n = 1; n <= 10; n++) {
+      for (let n = 1; n <= maxNumber; n++) {
         const dot = document.createElement('span');
-        dot.className = 'progress-dot' + (completed.has(n) ? ' is-done' : '');
+        let cls = 'progress-dot';
+        if (completed.has(n)) {
+          cls += ' is-done';
+        } else if (!roundFinished && n === expectedNumber) {
+          cls += ' is-next';
+        }
+        dot.className = cls;
         dot.textContent = String(n);
         progressDots.appendChild(dot);
       }
     }
 
     function buildTileOrder() {
-      const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      const arr = [];
+      for (let i = 1; i <= maxNumber; i++) arr.push(i);
       if (!shuffledMode) return arr;
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1399,6 +1603,34 @@
       badge.className = 'tile-star';
       badge.textContent = '★';
       tileEl.appendChild(badge);
+    }
+
+    function buildCountingDots(n) {
+      const container = document.createElement('div');
+      container.className = 'tile-dots';
+      container.setAttribute('aria-hidden', 'true');
+      const rows = DOT_ROWS[n] || [n];
+      for (const count of rows) {
+        const row = document.createElement('div');
+        row.className = 'tile-dot-row';
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'count-dot';
+          row.appendChild(dot);
+        }
+        container.appendChild(row);
+      }
+      return container;
+    }
+
+    function updateNextHint() {
+      const showHint = !roundFinished && (hintEnabled || autoHintActive);
+      const tiles = numberGrid.querySelectorAll('.num-tile');
+      for (const tile of tiles) {
+        const num = Number(tile.dataset.num);
+        const shouldGlow = showHint && num === expectedNumber && !completed.has(num);
+        tile.classList.toggle('tile-hint', shouldGlow);
+      }
     }
 
     // Trigger immediately on first finger/mouse contact so even the lightest or wiggly toddler touch works
@@ -1441,11 +1673,13 @@
         btn.dataset.num = String(n);
         btn.id = `tile-${n}`;
         btn.className = 'num-tile';
-        btn.setAttribute('aria-label', `Number ${n}`);
+        btn.setAttribute('aria-label', `Number ${n} with ${n} dot${n === 1 ? '' : 's'}`);
 
         const label = document.createElement('span');
+        label.className = 'tile-num';
         label.textContent = String(n);
         btn.appendChild(label);
+        btn.appendChild(buildCountingDots(n));
 
         if (completed.has(n)) {
           btn.classList.add('tile-done');
@@ -1458,6 +1692,33 @@
         bindInstantTap(btn, () => handleNumberTap(n, btn));
         numberGrid.appendChild(btn);
       }
+      updateNextHint();
+    }
+
+    function getIntroLine() {
+      if (maxNumber === 5) {
+        return {
+          clip: resolveClipKey('intro_5', 'intro'),
+          caption: "Hi! I'm Dino! Tap the numbers in order, from 1 to 5!",
+        };
+      }
+      return {
+        clip: 'intro',
+        caption: "Hi! I'm Dino! Tap the numbers in order, from 1 to 10!",
+      };
+    }
+
+    function getWinLine() {
+      if (maxNumber === 5) {
+        return {
+          clip: resolveClipKey('win_5', 'win'),
+          caption: 'Yay! You did it! One through five! Great job!',
+        };
+      }
+      return {
+        clip: 'win',
+        caption: 'Yay! You did it! One through ten! Great job!',
+      };
     }
 
     function handleNumberTap(n, tileEl) {
@@ -1474,33 +1735,48 @@
       if (n === expectedNumber) {
         completed.add(n);
         expectedNumber++;
+        wrongStreak = 0;
+        autoHintActive = false;
 
-        tileEl.classList.remove('tile-wrong', 'tile-pop');
+        tileEl.classList.remove('tile-wrong', 'tile-pop', 'tile-hint');
         void tileEl.offsetWidth;
         tileEl.classList.add('tile-done', 'tile-pop');
         addStarBadge(tileEl);
 
         playMiniChime(true);
-        renderProgress();
 
-        if (n === 10) {
+        const correctClip = resolveClipKey(`correct_${n}`, `num_${n}`);
+        const correctCaption = `${n}! Correct!`;
+
+        if (n === maxNumber) {
           roundFinished = true;
-          dinoSpeak('num_10', '10!', {
+          renderProgress();
+          updateNextHint();
+          const winLine = getWinLine();
+          dinoSpeak(correctClip, correctCaption, {
             mood: 'happy',
             bubbleTone: 'win',
             onDone: () => {
               victoryBanner.classList.remove('is-hidden');
               launchConfetti();
-              dinoSpeak('win', 'Yay! You did it! One through ten! Great job!', {
+              dinoSpeak(winLine.clip, winLine.caption, {
                 mood: 'happy',
                 bubbleTone: 'win',
               });
             },
           });
         } else {
-          dinoSpeak(`num_${n}`, `${n}!`, { mood: 'neutral' });
+          renderProgress();
+          updateNextHint();
+          dinoSpeak(correctClip, correctCaption, { mood: 'neutral', bubbleTone: 'win' });
         }
       } else {
+        wrongStreak++;
+        if (wrongStreak >= 2 && !hintEnabled) {
+          autoHintActive = true;
+          updateNextHint();
+        }
+
         tileEl.classList.remove('tile-wrong');
         void tileEl.offsetWidth;
         tileEl.classList.add('tile-wrong');
@@ -1516,8 +1792,11 @@
     function startNewRound(speakIntro = false) {
       stopCurrentSpeech();
       expectedNumber = 1;
+      wrongStreak = 0;
+      autoHintActive = false;
       completed = new Set();
       roundFinished = false;
+      updateRangeUI();
       tileOrder = buildTileOrder();
       victoryBanner.classList.add('is-hidden');
       setDinoMood('neutral');
@@ -1525,9 +1804,10 @@
       renderGrid();
 
       if (speakIntro) {
-        dinoSpeak('intro', "Hi! I'm Dino! Tap the numbers in order, from 1 to 10!");
+        const introLine = getIntroLine();
+        dinoSpeak(introLine.clip, introLine.caption);
       } else {
-        dinoCaption.textContent = 'Tap the numbers in order, 1 to 10!';
+        dinoCaption.textContent = `Tap the numbers in order, 1 to ${maxNumber}!`;
         speechBubble.classList.remove('tone-wrong', 'tone-win');
       }
     }
@@ -1536,14 +1816,21 @@
       ensureAudioContext();
       if (roundFinished) {
         launchConfetti();
-        dinoSpeak('win', 'Yay! You did it! One through ten! Great job!', {
+        const winLine = getWinLine();
+        dinoSpeak(winLine.clip, winLine.caption, {
           mood: 'happy',
           bubbleTone: 'win',
         });
       } else {
-        dinoSpeak('intro', "Hi! I'm Dino! Tap the numbers in order, from 1 to 10!");
+        const introLine = getIntroLine();
+        dinoSpeak(introLine.clip, introLine.caption);
       }
     }
+
+    rangeToggle.addEventListener('click', () => {
+      maxNumber = maxNumber === 5 ? 10 : 5;
+      startNewRound(false);
+    });
 
     modeToggle.addEventListener('click', () => {
       shuffledMode = !shuffledMode;
@@ -1551,9 +1838,18 @@
       startNewRound(false);
     });
 
+    hintToggle.addEventListener('click', () => {
+      hintEnabled = !hintEnabled;
+      hintToggle.textContent = hintEnabled ? 'Hint: On' : 'Hint: Off';
+      hintToggle.classList.toggle('is-voice', hintEnabled);
+      if (!hintEnabled) autoHintActive = false;
+      updateNextHint();
+    });
+
     soundToggle.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundToggle.textContent = soundEnabled ? 'Voice: On' : 'Voice: Muted';
+      soundToggle.classList.toggle('is-voice', soundEnabled);
       if (!soundEnabled) stopCurrentSpeech();
     });
 
@@ -1566,10 +1862,11 @@
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key >= '1' && e.key <= '9') {
         const num = Number(e.key);
+        if (num > maxNumber) return;
         if (num === 1 && completed.has(1) && expectedNumber === 10) return;
         const tile = document.getElementById(`tile-${num}`);
         if (tile) handleNumberTap(num, tile);
-      } else if (e.key === '0') {
+      } else if (e.key === '0' && maxNumber >= 10) {
         const tile = document.getElementById('tile-10');
         if (tile) handleNumberTap(10, tile);
       }
