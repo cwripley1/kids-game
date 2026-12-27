@@ -382,6 +382,9 @@
       font-size: clamp(1.65rem, 6.5vw, 2.5rem);
       font-weight: 900;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
       cursor: pointer;
       transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
                   background-color 0.2s ease,
@@ -393,10 +396,12 @@
       box-shadow: 0 6px 0 #d4c29d, 0 10px 18px rgba(30, 58, 47, 0.12);
     }
 
-    .num-tile:hover:not(.tile-done):not(.tile-wrong) {
-      transform: translateY(-3px);
-      border-color: #f59e0b;
-      box-shadow: 0 9px 0 #d99b26, 0 14px 22px rgba(217, 155, 38, 0.2);
+    @media (hover: hover) and (pointer: fine) {
+      .num-tile:hover:not(.tile-done):not(.tile-wrong) {
+        transform: translateY(-3px);
+        border-color: #f59e0b;
+        box-shadow: 0 9px 0 #d99b26, 0 14px 22px rgba(217, 155, 38, 0.2);
+      }
     }
 
     .num-tile:active:not(.tile-wrong) {
@@ -1396,6 +1401,38 @@
       tileEl.appendChild(badge);
     }
 
+    // Trigger immediately on first finger/mouse contact so even the lightest or wiggly toddler touch works
+    function bindInstantTap(el, handler) {
+      let lastTrigger = 0;
+
+      const fire = (e) => {
+        const now = performance.now();
+        if (now - lastTrigger < 180) return;
+        lastTrigger = now;
+        handler(e);
+      };
+
+      if (window.PointerEvent) {
+        el.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          fire(e);
+        });
+      } else {
+        el.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          fire(e);
+        }, { passive: false });
+      }
+
+      // Keep keyboard activation (Enter/Space) and programmatic click() working without double-firing
+      el.addEventListener('click', (e) => {
+        if (e.detail === 0 || performance.now() - lastTrigger > 500) {
+          fire(e);
+        }
+      });
+    }
+
     function renderGrid() {
       numberGrid.innerHTML = '';
       for (const n of tileOrder) {
@@ -1418,7 +1455,7 @@
         btn.addEventListener('animationend', () => {
           btn.classList.remove('tile-wrong', 'tile-pop');
         });
-        btn.addEventListener('click', () => handleNumberTap(n, btn));
+        bindInstantTap(btn, () => handleNumberTap(n, btn));
         numberGrid.appendChild(btn);
       }
     }
@@ -1521,9 +1558,9 @@
     });
 
     newRoundBtn.addEventListener('click', () => startNewRound(true));
-    playAgainBtn.addEventListener('click', () => startNewRound(true));
-    dinoCharacterBtn.addEventListener('click', speakDinoGreeting);
-    hearDinoBtn.addEventListener('click', speakDinoGreeting);
+    bindInstantTap(playAgainBtn, () => startNewRound(true));
+    bindInstantTap(dinoCharacterBtn, speakDinoGreeting);
+    bindInstantTap(hearDinoBtn, speakDinoGreeting);
 
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
