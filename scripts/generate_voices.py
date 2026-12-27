@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""Generate kid-friendly cartoon dinosaur voice clips using Piper TTS + ffmpeg."""
+"""Generate warm, kid-friendly dinosaur voice clips using Kokoro-82M (kokoro-onnx)."""
 
 from __future__ import annotations
 
+import argparse
 import base64
 import json
 import subprocess
-import sys
 import urllib.request
-import wave
 from pathlib import Path
 
-VOICE_NAME = "en_US-amy-medium"
-HF_BASE = (
-    "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
-    "en/en_US/amy/medium"
+import soundfile as sf
+
+MODEL_RELEASE_BASE = (
+    "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
 )
+MODEL_FILE = "kokoro-v1.0.onnx"
+VOICES_FILE = "voices-v1.0.bin"
+
+DEFAULT_VOICE = "am_puck"
 
 NUMBER_WORDS = {
     1: "one",
@@ -31,77 +34,60 @@ NUMBER_WORDS = {
 }
 
 
-def build_lines() -> dict[str, str]:
-    lines: dict[str, str] = {
-        "intro": "Hi! I am Dino! Tap the numbers in order, from one to ten!",
-        "win": "Yay! You did it! One through ten! Great job!",
+def build_lines() -> dict[str, tuple[str, float]]:
+    """Return mapping of clip key -> (text, speed)."""
+    lines: dict[str, tuple[str, float]] = {
+        "intro": ("Hi! I'm Dino! Tap the numbers in order, from one to ten!", 0.96),
+        "win": ("Yay! You did it! One through ten! Great job!", 0.96),
     }
     for n, word in NUMBER_WORDS.items():
-        lines[f"num_{n}"] = f"{word.capitalize()}!"
-        lines[f"wrong_{n}"] = f"No, {word} isn't next!"
+        lines[f"num_{n}"] = (f"{word.capitalize()}!", 0.90)
+        lines[f"wrong_{n}"] = (f"No, {word} isn't next!", 0.95)
     return lines
 
 
-def ensure_voice_model(model_dir: Path) -> Path:
+def ensure_models(model_dir: Path) -> tuple[Path, Path]:
     model_dir.mkdir(parents=True, exist_ok=True)
-    onnx_path = model_dir / f"{VOICE_NAME}.onnx"
-    json_path = model_dir / f"{VOICE_NAME}.onnx.json"
+    model_path = model_dir / MODEL_FILE
+    voices_path = model_dir / VOICES_FILE
 
-    for filename, target in [
-        (f"{VOICE_NAME}.onnx", onnx_path),
-        (f"{VOICE_NAME}.onnx.json", json_path),
-    ]:
+    for filename, target in [(MODEL_FILE, model_path), (VOICES_FILE, voices_path)]:
         if not target.exists() or target.stat().st_size == 0:
-            url = f"{HF_BASE}/{filename}"
+            url = f"{MODEL_RELEASE_BASE}/{filename}"
             print(f"Downloading {url} -> {target}", flush=True)
             urllib.request.urlretrieve(url, target)
 
-    return onnx_path
+    return model_path, voices_path
 
 
-def synthesize_all(out_dir: Path, model_dir: Path) -> None:
-    from piper import PiperVoice
-    from piper.config import SynthesisConfig
+def synthesize_all(out_dir: Path, model_dir: Path, voice_name: str) -> None:
+    from kokoro_onnx import Kokoro
 
-    onnx_path = ensure_voice_model(model_dir)
-    voice = PiperVoice.load(str(onnx_path))
+    model_path, voices_path = ensure_models(model_dir)
+    kokoro = Kokoro(str(model_path), str(voices_path))
 
     raw_dir = out_dir / "wav_raw"
     mp3_dir = out_dir / "mp3"
     raw_dir.mkdir(parents=True, exist_ok=True)
     mp3_dir.mkdir(parents=True, exist_ok=True)
 
-    # Slightly upbeat, clear articulation for kids
-    syn_cfg = SynthesisConfig(
-        length_scale=1.02,
-        noise_scale=0.667,
-        noise_w_scale=0.8,
-    )
-
     lines = build_lines()
     manifest: dict[str, str] = {}
 
-    for key, text in lines.items():
+    for key, (text, speed) in lines.items():
         raw_wav = raw_dir / f"{key}.wav"
         mp3_file = mp3_dir / f"{key}.mp3"
 
-        with wave.open(str(raw_wav), "wb") as wf:
-            voice.synthesize_wav(text, wf, syn_config=syn_cfg)
-
-        # Gentle playful dino pitch lift (+14% pitch, tempo compensated so speed stays natural)
-        # Plus trim trailing silence and normalize volume.
-        sr = voice.config.sample_rate
-        pitch_factor = 1.14
-        tempo_comp = 1.0 / pitch_factor
-        af = (
-            f"asetrate={int(sr * pitch_factor)},"
-            f"aresample={sr},"
-            f"atempo={tempo_comp:.4f},"
-            "silenceremove=start_periods=1:start_silence=0.02:start_threshold=-45dB,"
-            "areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,"
-            "loudnorm=I=-16:TP=-1.5:LRA=11"
+        samples, sr = kokoro.create(
+            text,
+            voice=voice_name,
+            speed=speed,
+            lang="en-us",
+            trim=True,
         )
+        sf.write(str(raw_wav), samples, sr)
 
+        # Clean loudness normalization only — no pitch/tempo distortion!
         subprocess.run(
             [
                 "ffmpeg",
@@ -111,13 +97,13 @@ def synthesize_all(out_dir: Path, model_dir: Path) -> None:
                 "-i",
                 str(raw_wav),
                 "-af",
-                af,
+                "loudnorm=I=-16:TP=-1.5:LRA=11",
                 "-ac",
                 "1",
                 "-ar",
-                "22050",
+                "24000",
                 "-b:a",
-                "32k",
+                "64k",
                 str(mp3_file),
             ],
             check=True,
@@ -125,15 +111,19 @@ def synthesize_all(out_dir: Path, model_dir: Path) -> None:
 
         b64 = base64.b64encode(mp3_file.read_bytes()).decode("ascii")
         manifest[key] = f"data:audio/mpeg;base64,{b64}"
-        print(f"Generated {key}: {mp3_file.stat().st_size} bytes ({text})", flush=True)
+        print(f"Generated {key} ({voice_name}): {mp3_file.stat().st_size} bytes — {text}", flush=True)
 
     manifest_path = out_dir / "voices.json"
     manifest_path.write_text(json.dumps(manifest, indent=2))
-    print(f"Wrote {manifest_path} ({manifest_path.stat().st_size} bytes)", flush=True)
+    print(f"Wrote {manifest_path} ({manifest_path.stat().st_size:,} bytes)", flush=True)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Generate Dino voice clips with Kokoro-82M.")
+    parser.add_argument("--voice", default=DEFAULT_VOICE, help="Kokoro voice name (default: am_puck)")
+    args = parser.parse_args()
+
     project_root = Path(__file__).resolve().parent.parent
     out_dir = project_root / "assets" / "audio"
-    model_dir = Path("/home/antigravity/.cache/piper-voices")
-    synthesize_all(out_dir, model_dir)
+    model_dir = Path("/home/antigravity/.cache/kokoro-onnx")
+    synthesize_all(out_dir, model_dir, args.voice)
