@@ -1,0 +1,27 @@
+# Gameplay & Toddler-Friendly Features
+
+Source: [`src/template.html`](../../src/template.html). Tap number blocks in order while Dino talks and lip-syncs.
+
+## Defaults (tuned for a 3-year-old)
+| Feature | Default | Control |
+|---------|---------|---------|
+| Range | `1–5` big tiles (3 + 2 layout) | `1–5` / `1–10` button |
+| Order | In Order | `Mode: In Order` / `Mode: Shuffled` |
+| Counting dots | Always shown under each number (grouped in rows of up to 5) | n/a |
+| Glow hint | Next number softly glows | `Hint: On` / `Hint: Off` |
+| Auto-hint | With hints off, the glow appears after 2 wrong taps in a row | n/a |
+| Music | Background tune on | `Music: On` / `Music: Off` |
+| Voice | Dino speaks | `Voice: On` / `Voice: Muted` |
+
+## Feedback
+- **Correct tap:** tile turns green with a star, Dino says "Three! Correct!"
+- **Wrong tap:** tile wobbles red, Dino says "No, three isn't next!"
+- **Round complete:** confetti, victory banner, and Dino's win line.
+- Tapping a completed number just repeats it ("Three!").
+
+## Controls
+- Tap blocks, or press keys `1`–`9` (and `0` for 10).
+- Tap Dino or **Hear Dino** to hear the instructions again.
+- Taps fire on first touch (`pointerdown`) so light toddler taps register.
+
+Voice lines: [voices doc](../audio/voices.md). Music and chimes: [music doc](../audio/music-and-sfx.md).
