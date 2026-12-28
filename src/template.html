@@ -903,6 +903,15 @@
         </button>
 
         <button
+          id="music-toggle"
+          type="button"
+          class="ctrl-btn is-voice"
+          title="Turn background kids tune on or off"
+        >
+          Music: On
+        </button>
+
+        <button
           id="sound-toggle"
           type="button"
           class="ctrl-btn is-voice"
@@ -1192,6 +1201,7 @@
     let maxNumber = 5;
     let shuffledMode = false;
     let hintEnabled = true;
+    let musicEnabled = true;
     let soundEnabled = true;
     let expectedNumber = 1;
     let wrongStreak = 0;
@@ -1223,6 +1233,58 @@
     let mouthOpenSmoothed = 0;
     let speechSeqId = 0;
 
+    // --- Gentle Kids Background Tune (WebAudio Marimba + Soft Bass) ---
+    const MUSIC_GAIN_NORMAL = 0.11;
+    const MUSIC_GAIN_DUCKED = 0.028;
+    const MUSIC_STEP_SEC = 0.26; // Friendly ~115 BPM eighth-note bounce
+    const NOTE_HZ = {
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
+      G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, C6: 1046.50,
+    };
+
+    // 64-step (8-bar) sunny nursery-style counting melody: [stepOffset, noteName, lengthInSteps]
+    const KIDS_TUNE_MELODY = [
+      // Bar 1 (C): bouncy rising greeting
+      [0, 'C5', 2], [2, 'D5', 1], [3, 'E5', 1], [4, 'G5', 2], [6, 'E5', 2],
+      // Bar 2 (F -> C): playful skip home
+      [8, 'F5', 1], [9, 'E5', 1], [10, 'D5', 2], [12, 'C5', 2], [14, 'G4', 2],
+      // Bar 3 (C -> Am): sunny sing-along arch
+      [16, 'E5', 2], [18, 'G5', 2], [20, 'A5', 2], [22, 'G5', 2],
+      // Bar 4 (Dm -> G): gentle half-cadence
+      [24, 'F5', 2], [26, 'E5', 2], [28, 'D5', 3],
+      // Bar 5 (C): happy arpeggio lift
+      [32, 'C5', 2], [34, 'E5', 2], [36, 'G5', 2], [38, 'C6', 2],
+      // Bar 6 (F -> C): tumbling sparkle down
+      [40, 'A5', 2], [42, 'G5', 2], [44, 'E5', 2], [46, 'C5', 2],
+      // Bar 7 (F -> G): counting skip
+      [48, 'D5', 2], [50, 'F5', 2], [52, 'E5', 2], [54, 'D5', 2],
+      // Bar 8 (C): warm resolution & breath before repeat
+      [56, 'C5', 4], [60, 'G4', 2],
+    ];
+
+    const KIDS_TUNE_BASS = [
+      [0, 'C3', 3], [4, 'G3', 3],
+      [8, 'F3', 3], [12, 'C3', 3],
+      [16, 'C3', 3], [20, 'A3', 3],
+      [24, 'D3', 3], [28, 'G3', 3],
+      [32, 'C3', 3], [36, 'E3', 3],
+      [40, 'F3', 3], [44, 'C3', 3],
+      [48, 'F3', 3], [52, 'G3', 3],
+      [56, 'C3', 4], [60, 'G3', 2],
+    ];
+
+    const TUNE_TOTAL_STEPS = 64;
+    const MELODY_BY_STEP = new Map(KIDS_TUNE_MELODY.map(([s, n, d]) => [s, [NOTE_HZ[n], d]]));
+    const BASS_BY_STEP = new Map(KIDS_TUNE_BASS.map(([s, n, d]) => [s, [NOTE_HZ[n], d]]));
+
+    let musicMasterGain = null;
+    let musicFilter = null;
+    let musicTimerId = null;
+    let musicStepIndex = 0;
+    let musicNextStepTime = 0;
+    let musicIsDucked = false;
+
     const dinoSvg = document.getElementById('dino-svg');
     const mouthCavity = document.getElementById('dino-mouth-cavity');
     const dinoTongue = document.getElementById('dino-tongue');
@@ -1247,6 +1309,7 @@
     const rangeToggle = document.getElementById('range-toggle');
     const modeToggle = document.getElementById('mode-toggle');
     const hintToggle = document.getElementById('hint-toggle');
+    const musicToggle = document.getElementById('music-toggle');
     const soundToggle = document.getElementById('sound-toggle');
     const newRoundBtn = document.getElementById('new-round-btn');
     const playAgainBtn = document.getElementById('play-again-btn');
@@ -1257,13 +1320,153 @@
       return PIPER_VOICES[preferredKey] ? preferredKey : fallbackKey;
     }
 
+    function ensureMusicBus(ctx) {
+      if (musicMasterGain) return;
+      musicFilter = ctx.createBiquadFilter();
+      musicFilter.type = 'lowpass';
+      musicFilter.frequency.value = 2100;
+      musicFilter.Q.value = 0.6;
+
+      musicMasterGain = ctx.createGain();
+      const target = musicEnabled
+        ? (musicIsDucked ? MUSIC_GAIN_DUCKED : MUSIC_GAIN_NORMAL)
+        : 0.0001;
+      musicMasterGain.gain.setValueAtTime(target, ctx.currentTime);
+
+      musicFilter.connect(musicMasterGain);
+      musicMasterGain.connect(ctx.destination);
+    }
+
+    function scheduleMarimbaNote(ctx, freq, startTime, durSec) {
+      ensureMusicBus(ctx);
+      const bodyOsc = ctx.createOscillator();
+      const bellOsc = ctx.createOscillator();
+      const bodyGain = ctx.createGain();
+      const bellGain = ctx.createGain();
+
+      bodyOsc.type = 'triangle';
+      bodyOsc.frequency.setValueAtTime(freq, startTime);
+
+      // Gentle octave overtone gives a warm wooden xylophone / music-box plink
+      bellOsc.type = 'sine';
+      bellOsc.frequency.setValueAtTime(freq * 2, startTime);
+
+      const noteEnd = startTime + Math.max(0.24, durSec * 0.95);
+      bodyGain.gain.setValueAtTime(0.0001, startTime);
+      bodyGain.gain.linearRampToValueAtTime(0.65, startTime + 0.014);
+      bodyGain.gain.exponentialRampToValueAtTime(0.001, noteEnd);
+
+      bellGain.gain.setValueAtTime(0.0001, startTime);
+      bellGain.gain.linearRampToValueAtTime(0.16, startTime + 0.008);
+      bellGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.14);
+
+      bodyOsc.connect(bodyGain);
+      bellOsc.connect(bellGain);
+      bodyGain.connect(musicFilter);
+      bellGain.connect(musicFilter);
+
+      bodyOsc.start(startTime);
+      bodyOsc.stop(noteEnd + 0.02);
+      bellOsc.start(startTime);
+      bellOsc.stop(startTime + 0.16);
+    }
+
+    function scheduleBassNote(ctx, freq, startTime, durSec) {
+      ensureMusicBus(ctx);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      const noteEnd = startTime + Math.max(0.28, durSec * 0.9);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(0.42, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, noteEnd);
+
+      osc.connect(gain);
+      gain.connect(musicFilter);
+      osc.start(startTime);
+      osc.stop(noteEnd + 0.02);
+    }
+
+    function setMusicDucking(isDucked) {
+      musicIsDucked = isDucked;
+      if (!audioCtx || !musicMasterGain || !musicEnabled) return;
+      const target = isDucked ? MUSIC_GAIN_DUCKED : MUSIC_GAIN_NORMAL;
+      const timeConstant = isDucked ? 0.05 : 0.18;
+      musicMasterGain.gain.setTargetAtTime(target, audioCtx.currentTime, timeConstant);
+    }
+
+    function tickMusicScheduler() {
+      if (!musicEnabled || document.hidden || !audioCtx || audioCtx.state !== 'running') {
+        return;
+      }
+      ensureMusicBus(audioCtx);
+      const now = audioCtx.currentTime;
+      if (musicNextStepTime < now - 0.05) {
+        musicNextStepTime = now + 0.05;
+      }
+      const lookahead = now + 0.24;
+      while (musicNextStepTime < lookahead) {
+        const step = musicStepIndex % TUNE_TOTAL_STEPS;
+        const melodyHit = MELODY_BY_STEP.get(step);
+        if (melodyHit) {
+          scheduleMarimbaNote(audioCtx, melodyHit[0], musicNextStepTime, melodyHit[1] * MUSIC_STEP_SEC);
+        }
+        const bassHit = BASS_BY_STEP.get(step);
+        if (bassHit) {
+          scheduleBassNote(audioCtx, bassHit[0], musicNextStepTime, bassHit[1] * MUSIC_STEP_SEC);
+        }
+        musicNextStepTime += MUSIC_STEP_SEC;
+        musicStepIndex = (musicStepIndex + 1) % TUNE_TOTAL_STEPS;
+      }
+    }
+
+    function syncBackgroundMusic() {
+      if (!musicEnabled || document.hidden) {
+        if (musicTimerId !== null) {
+          clearInterval(musicTimerId);
+          musicTimerId = null;
+        }
+        if (audioCtx && musicMasterGain) {
+          musicMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+        }
+        musicToggle.dataset.playing = 'false';
+        return;
+      }
+
+      if (!audioCtx || audioCtx.state !== 'running') {
+        musicToggle.dataset.playing = 'false';
+        return;
+      }
+
+      ensureMusicBus(audioCtx);
+      const target = musicIsDucked ? MUSIC_GAIN_DUCKED : MUSIC_GAIN_NORMAL;
+      musicMasterGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.08);
+
+      if (musicTimerId === null) {
+        if (musicNextStepTime < audioCtx.currentTime) {
+          musicNextStepTime = audioCtx.currentTime + 0.05;
+        }
+        tickMusicScheduler();
+        musicTimerId = setInterval(tickMusicScheduler, 80);
+      }
+      musicToggle.dataset.playing = 'true';
+    }
+
     function ensureAudioContext() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().then(() => {
+            syncBackgroundMusic();
+          }).catch(() => {});
+        } else if (audioCtx.state === 'running') {
+          syncBackgroundMusic();
+        }
       }
       return audioCtx;
     }
@@ -1396,6 +1599,7 @@
         activeFallbackAudio.pause();
         activeFallbackAudio = null;
       }
+      setMusicDucking(false);
       dinoSvg.classList.remove('is-talking');
       talkingWaves.style.opacity = '0';
       mouthOpenSmoothed = 0;
@@ -1446,6 +1650,7 @@
         cancelAnimationFrame(lipSyncRaf);
         lipSyncRaf = null;
       }
+      setMusicDucking(false);
       dinoSvg.classList.remove('is-talking');
       talkingWaves.style.opacity = '0';
       mouthOpenSmoothed = 0;
@@ -1474,6 +1679,7 @@
         return;
       }
 
+      setMusicDucking(true);
       const buffer = await getDecodedClip(clipKey);
       if (mySeq !== speechSeqId) return;
 
@@ -1517,6 +1723,8 @@
           finishVisualSpeech(mySeq);
           if (onDone) onDone();
         });
+      } else {
+        setMusicDucking(false);
       }
     }
 
@@ -1846,11 +2054,45 @@
       updateNextHint();
     });
 
+    musicToggle.dataset.playing = 'false';
+    musicToggle.addEventListener('click', () => {
+      musicEnabled = !musicEnabled;
+      musicToggle.textContent = musicEnabled ? 'Music: On' : 'Music: Off';
+      musicToggle.classList.toggle('is-voice', musicEnabled);
+      if (musicEnabled) {
+        ensureAudioContext();
+      }
+      syncBackgroundMusic();
+    });
+
     soundToggle.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundToggle.textContent = soundEnabled ? 'Voice: On' : 'Voice: Muted';
       soundToggle.classList.toggle('is-voice', soundEnabled);
       if (!soundEnabled) stopCurrentSpeech();
+    });
+
+    // Start the background kids tune automatically on the first tap/click/key gesture
+    function unlockMusicOnGesture(e) {
+      if (e && e.target && e.target.closest && e.target.closest('#music-toggle')) {
+        return;
+      }
+      if (musicEnabled) {
+        ensureAudioContext();
+      }
+    }
+    window.addEventListener('pointerdown', unlockMusicOnGesture, { passive: true });
+    window.addEventListener('keydown', unlockMusicOnGesture, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        syncBackgroundMusic();
+        if (audioCtx && audioCtx.state === 'running') {
+          audioCtx.suspend().catch(() => {});
+        }
+      } else if (musicEnabled && audioCtx) {
+        ensureAudioContext();
+      }
     });
 
     newRoundBtn.addEventListener('click', () => startNewRound(true));
