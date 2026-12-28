@@ -154,6 +154,34 @@
       background: var(--amber-600);
     }
 
+    /* Lesson Picker */
+    .lesson-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .lesson-tab {
+      padding: 12px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .lesson-tab[aria-pressed="true"] {
+      background: var(--emerald-700);
+      border-color: var(--emerald-700);
+      color: #ffffff;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
     /* Main Stage */
     .dino-stage {
       position: relative;
@@ -432,6 +460,30 @@
 
     .number-grid.is-range-5 .tile-num {
       font-size: clamp(2.1rem, 8.5vw, 3.15rem);
+    }
+
+    /* Letters lesson: 3 big choices, or the whole alphabet in free play */
+    .number-grid.is-letters {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: 540px;
+      gap: 14px;
+    }
+
+    .number-grid.is-letters .tile-num {
+      font-size: clamp(3.6rem, 17vw, 5.6rem);
+    }
+
+    .number-grid.is-alphabet {
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 10px;
+    }
+
+    .number-grid.is-alphabet .num-tile {
+      aspect-ratio: 1;
+    }
+
+    .number-grid.is-alphabet .tile-num {
+      font-size: 2.5rem;
     }
 
     /* Counting Dots under each number */
@@ -869,12 +921,22 @@
       <div class="brand">
         <span id="brand-badge" class="brand-badge">5</span>
         <div class="brand-text">
-          <h1 class="brand-title">Dino's Counting Lesson</h1>
+          <h1 id="brand-title" class="brand-title">Dino's Counting Lesson</h1>
           <p id="brand-sub" class="brand-sub">Tap numbers 1 to 5 in order</p>
         </div>
       </div>
 
       <div class="controls">
+        <button
+          id="letter-mode-toggle"
+          type="button"
+          class="ctrl-btn"
+          title="Switch between finding letters and exploring the whole alphabet"
+          hidden
+        >
+          Game: Find It
+        </button>
+
         <button
           id="range-toggle"
           type="button"
@@ -929,6 +991,12 @@
         </button>
       </div>
     </header>
+
+    <!-- Lesson Picker (shown once the letter voice clips are bundled) -->
+    <nav id="lesson-tabs" class="lesson-tabs" aria-label="Pick a lesson" hidden>
+      <button id="tab-numbers" type="button" class="lesson-tab" aria-pressed="true">1 2 3 Numbers</button>
+      <button id="tab-letters" type="button" class="lesson-tab" aria-pressed="false">a b c Letters</button>
+    </nav>
 
     <!-- Main Game Stage -->
     <main class="dino-stage">
@@ -1174,14 +1242,14 @@
       </section>
 
       <!-- Number Squares Grid -->
-      <section aria-label="Number blocks">
+      <section aria-label="Lesson blocks">
         <div id="number-grid" class="number-grid is-range-5"></div>
       </section>
 
       <!-- Victory Banner -->
       <section id="victory-banner" class="victory-banner is-hidden">
         <p id="victory-title" class="victory-title">Yay! You counted 1 to 5!</p>
-        <p class="victory-sub">Dino is so proud of you! Want to play another round?</p>
+        <p id="victory-sub" class="victory-sub">Dino is so proud of you! Want to play another round?</p>
         <button id="play-again-btn" type="button" class="play-again-btn">Play Again!</button>
       </section>
     </main>
@@ -1998,6 +2066,10 @@
     }
 
     function startNewRound(speakIntro = false) {
+      if (lesson === 'letters') {
+        startLetterRound();
+        return;
+      }
       stopCurrentSpeech();
       expectedNumber = 1;
       wrongStreak = 0;
@@ -2022,6 +2094,10 @@
 
     function speakDinoGreeting() {
       ensureAudioContext();
+      if (lesson === 'letters') {
+        repeatLetterPrompt();
+        return;
+      }
       if (roundFinished) {
         launchConfetti();
         const winLine = getWinLine();
@@ -2034,6 +2110,297 @@
         dinoSpeak(introLine.clip, introLine.caption);
       }
     }
+
+    // --- Letters Lesson ---
+    // Teaching order: letters that make words early, with lookalikes (b/d, p/q) far apart.
+    const LETTER_ORDER = 'satmpinckehrdgoulfbjwvyzxq'.split('');
+    const LETTER_ROUND_LENGTH = 8;
+    const LETTER_START_COUNT = 3;
+    const LETTER_HISTORY = 5;
+    const LETTER_SAVE_KEY = 'dino-letters-v1';
+    const LOOKALIKES = ['bd', 'pq', 'bp', 'dq', 'mn', 'un', 'il', 'vw', 'vy', 'ij', 'gq'];
+    const SAME_SOUND = ['ck']; // Never offered together: both would be a right answer.
+    const LETTER_PHRASES = ['letters_find', 'letters_yes', 'letters_win', 'letters_new', 'letters_explore'];
+    const lettersReady = LETTER_PHRASES.every((key) => PIPER_VOICES[key]) &&
+      LETTER_ORDER.every((c) => PIPER_VOICES[`letter_${c}`] && PIPER_VOICES[`sound_${c}`]);
+
+    let lesson = 'numbers';
+    let letterFreePlay = false;
+    let letterTarget = null;
+    let letterFirstTry = true;
+    let letterLocked = false;
+    let letterDone = 0;
+    let letterProgress = loadLetterProgress();
+
+    const lessonTabs = document.getElementById('lesson-tabs');
+    const tabNumbers = document.getElementById('tab-numbers');
+    const tabLetters = document.getElementById('tab-letters');
+    const letterModeToggle = document.getElementById('letter-mode-toggle');
+    const brandTitle = document.getElementById('brand-title');
+    const victorySub = document.getElementById('victory-sub');
+
+    // Progress = how many letters are unlocked + the last few first-tap results for each.
+    function loadLetterProgress() {
+      const fresh = { unlocked: LETTER_START_COUNT, history: {} };
+      try {
+        const saved = JSON.parse(localStorage.getItem(LETTER_SAVE_KEY));
+        if (!saved || !Number.isInteger(saved.unlocked)) return fresh;
+        fresh.unlocked = Math.max(LETTER_START_COUNT, Math.min(LETTER_ORDER.length, saved.unlocked));
+        for (const c of LETTER_ORDER) {
+          const past = saved.history && saved.history[c];
+          if (Array.isArray(past)) fresh.history[c] = past.slice(-LETTER_HISTORY).map(Boolean);
+        }
+      } catch (_) {}
+      return fresh;
+    }
+
+    function saveLetterProgress() {
+      try {
+        localStorage.setItem(LETTER_SAVE_KEY, JSON.stringify(letterProgress));
+      } catch (_) {}
+    }
+
+    function shuffled(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function unlockedLetters() {
+      return LETTER_ORDER.slice(0, letterProgress.unlocked);
+    }
+
+    function letterHits(c) {
+      return (letterProgress.history[c] || []).filter(Boolean).length;
+    }
+
+    function isPair(pairs, a, b) {
+      return pairs.includes(a + b) || pairs.includes(b + a);
+    }
+
+    // New and often-missed letters come up more.
+    function pickLetterTarget() {
+      const pool = unlockedLetters().filter((c) => c !== letterTarget);
+      const weights = pool.map((c) => {
+        const tries = (letterProgress.history[c] || []).length;
+        if (tries < 2) return 4;
+        return 1 + 4 * (1 - letterHits(c) / tries);
+      });
+      let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < pool.length; i++) {
+        roll -= weights[i];
+        if (roll <= 0) return pool[i];
+      }
+      return pool[pool.length - 1];
+    }
+
+    function pickLetterChoices(target) {
+      const others = shuffled(unlockedLetters().filter((c) => c !== target && !isPair(SAME_SOUND, c, target)));
+      const clear = others.filter((c) => !isPair(LOOKALIKES, c, target));
+      const similar = others.filter((c) => isPair(LOOKALIKES, c, target));
+      return shuffled([target, ...clear.concat(similar).slice(0, 2)]);
+    }
+
+    // Unlock one letter per round once every current letter is right on the first tap ~4 times in 5.
+    function maybeUnlockLetter() {
+      const letters = unlockedLetters();
+      if (letters.length >= LETTER_ORDER.length) return;
+      const ready = letters.every((c) => {
+        const tries = (letterProgress.history[c] || []).length;
+        return tries >= 2 && letterHits(c) / tries >= 0.8;
+      });
+      if (ready) letterProgress.unlocked++;
+    }
+
+    function speakSequence(clips, caption, options = {}) {
+      const [first, ...rest] = clips;
+      dinoSpeak(first, caption, {
+        ...options,
+        onDone: rest.length ? () => speakSequence(rest, caption, options) : options.onDone,
+      });
+    }
+
+    function letterPromptCaption() {
+      // Never print the answer while Dino can say it, or it becomes a matching game.
+      return soundEnabled ? 'Which letter says that? Tap me to hear it again!' : `Find this letter: ${letterTarget}`;
+    }
+
+    function repeatLetterPrompt() {
+      if (letterFreePlay) {
+        speakSequence(['letters_explore'], 'Tap any letter to hear it!');
+      } else if (roundFinished) {
+        launchConfetti();
+        speakSequence(['letters_win'], 'Yay! You found the letters! Great job!', { mood: 'happy', bubbleTone: 'win' });
+      } else if (!letterLocked) {
+        speakSequence(['letters_find', `sound_${letterTarget}`], letterPromptCaption());
+      }
+    }
+
+    function renderLetterGrid(letters) {
+      numberGrid.innerHTML = '';
+      for (const c of letters) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `tile-${c}`;
+        btn.className = 'num-tile';
+        btn.setAttribute('aria-label', `Letter ${c}`);
+        const label = document.createElement('span');
+        label.className = 'tile-num';
+        label.textContent = c;
+        btn.appendChild(label);
+        btn.addEventListener('animationend', () => btn.classList.remove('tile-wrong', 'tile-pop'));
+        bindInstantTap(btn, () => handleLetterTap(c, btn));
+        numberGrid.appendChild(btn);
+      }
+    }
+
+    function renderLetterProgress() {
+      progressCount.textContent = String(letterDone);
+      progressTotal.textContent = String(LETTER_ROUND_LENGTH);
+      progressDots.innerHTML = '';
+      for (let i = 0; i < LETTER_ROUND_LENGTH; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'progress-dot' + (i < letterDone ? ' is-done' : i === letterDone ? ' is-next' : '');
+        dot.textContent = '★';
+        progressDots.appendChild(dot);
+      }
+    }
+
+    function nextLetterQuestion() {
+      letterTarget = pickLetterTarget();
+      // A letter's first appearance glows as an introduction, so it isn't scored.
+      const isNew = !letterProgress.history[letterTarget];
+      if (isNew) letterProgress.history[letterTarget] = [];
+      letterFirstTry = !isNew;
+      letterLocked = false;
+      renderLetterProgress();
+      renderLetterGrid(pickLetterChoices(letterTarget));
+      const clips = ['letters_find', `sound_${letterTarget}`];
+      if (isNew) clips.unshift('letters_new', `letter_${letterTarget}`, `sound_${letterTarget}`);
+      speakSequence(clips, letterPromptCaption());
+      if (isNew) document.getElementById(`tile-${letterTarget}`).classList.add('tile-hint');
+    }
+
+    function startLetterRound() {
+      stopCurrentSpeech();
+      setDinoMood('neutral');
+      victoryBanner.classList.add('is-hidden');
+      roundFinished = false;
+      letterDone = 0;
+      letterLocked = false;
+      brandTitle.textContent = "Dino's Letter Lesson";
+      brandBadge.textContent = 'a';
+      brandSub.textContent = letterFreePlay ? 'Tap any letter to hear it' : 'Find the letter Dino says';
+      progressDots.parentElement.hidden = letterFreePlay;
+      numberGrid.classList.remove('is-range-5');
+      numberGrid.classList.toggle('is-letters', !letterFreePlay);
+      numberGrid.classList.toggle('is-alphabet', letterFreePlay);
+      footerTipKbd.textContent = 'Tip: Tap a letter or press its key.';
+      if (letterFreePlay) {
+        renderLetterGrid('abcdefghijklmnopqrstuvwxyz'.split(''));
+        repeatLetterPrompt();
+      } else {
+        nextLetterQuestion();
+      }
+    }
+
+    function finishLetterQuestion() {
+      if (letterDone < LETTER_ROUND_LENGTH) {
+        nextLetterQuestion();
+        return;
+      }
+      letterLocked = false;
+      roundFinished = true;
+      maybeUnlockLetter();
+      saveLetterProgress();
+      victoryTitle.textContent = `Yay! You found ${LETTER_ROUND_LENGTH} letters!`;
+      victorySub.textContent = 'Dino is so proud of you! Want to find more?';
+      victoryBanner.classList.remove('is-hidden');
+      repeatLetterPrompt();
+    }
+
+    function handleLetterTap(c, tileEl) {
+      ensureAudioContext();
+      if (!letterFreePlay && (letterLocked || roundFinished)) return;
+
+      tileEl.classList.remove('tile-wrong', 'tile-pop');
+      void tileEl.offsetWidth;
+
+      if (letterFreePlay) {
+        tileEl.classList.add('tile-pop');
+        speakSequence([`letter_${c}`, `sound_${c}`], `That's ${c}!`);
+        return;
+      }
+
+      const isRight = c === letterTarget;
+      if (letterFirstTry) {
+        letterFirstTry = false;
+        const past = letterProgress.history[letterTarget] || [];
+        letterProgress.history[letterTarget] = past.concat(isRight).slice(-LETTER_HISTORY);
+        saveLetterProgress();
+      }
+      playMiniChime(isRight);
+
+      if (isRight) {
+        letterLocked = true;
+        letterDone++;
+        tileEl.classList.remove('tile-hint');
+        tileEl.classList.add('tile-done', 'tile-pop');
+        addStarBadge(tileEl);
+        renderLetterProgress();
+        speakSequence(['letters_yes', `sound_${c}`], `Yes! That's ${c}!`, {
+          mood: 'happy',
+          bubbleTone: 'win',
+          onDone: finishLetterQuestion,
+        });
+        return;
+      }
+
+      tileEl.classList.add('tile-wrong');
+      document.getElementById(`tile-${letterTarget}`).classList.add('tile-hint');
+      speakSequence([`letter_${c}`, 'letters_find', `sound_${letterTarget}`], `That's ${c}. Try the glowing one!`, {
+        mood: 'oops',
+      });
+    }
+
+    // Muting cuts Dino off, so move the game along if it was waiting for him to finish.
+    function handleLetterSoundToggle() {
+      if (letterLocked) {
+        finishLetterQuestion();
+      } else if (!letterFreePlay && !roundFinished) {
+        dinoCaption.textContent = letterPromptCaption();
+      }
+    }
+
+    function setLesson(name) {
+      if (name === lesson) return;
+      ensureAudioContext();
+      lesson = name;
+      const isLetters = lesson === 'letters';
+      tabNumbers.setAttribute('aria-pressed', String(!isLetters));
+      tabLetters.setAttribute('aria-pressed', String(isLetters));
+      for (const btn of [rangeToggle, modeToggle, hintToggle]) btn.hidden = isLetters;
+      letterModeToggle.hidden = !isLetters;
+      if (!isLetters) {
+        brandTitle.textContent = "Dino's Counting Lesson";
+        victorySub.textContent = 'Dino is so proud of you! Want to play another round?';
+        progressDots.parentElement.hidden = false;
+        numberGrid.classList.remove('is-letters', 'is-alphabet');
+      }
+      startNewRound(true);
+    }
+
+    lessonTabs.hidden = !lettersReady;
+    tabNumbers.addEventListener('click', () => setLesson('numbers'));
+    tabLetters.addEventListener('click', () => setLesson('letters'));
+    letterModeToggle.addEventListener('click', () => {
+      letterFreePlay = !letterFreePlay;
+      letterModeToggle.textContent = letterFreePlay ? 'Game: Free Play' : 'Game: Find It';
+      startLetterRound();
+    });
 
     rangeToggle.addEventListener('click', () => {
       maxNumber = maxNumber === 5 ? 10 : 5;
@@ -2070,6 +2437,7 @@
       soundToggle.textContent = soundEnabled ? 'Voice: On' : 'Voice: Muted';
       soundToggle.classList.toggle('is-voice', soundEnabled);
       if (!soundEnabled) stopCurrentSpeech();
+      if (lesson === 'letters') handleLetterSoundToggle();
     });
 
     // Start the background kids tune automatically on the first tap/click/key gesture
@@ -2102,6 +2470,12 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (lesson === 'letters') {
+        const key = e.key.toLowerCase();
+        const tile = /^[a-z]$/.test(key) && document.getElementById(`tile-${key}`);
+        if (tile) handleLetterTap(key, tile);
+        return;
+      }
       if (e.key >= '1' && e.key <= '9') {
         const num = Number(e.key);
         if (num > maxNumber) return;
