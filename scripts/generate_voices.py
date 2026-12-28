@@ -31,6 +31,36 @@ NUMBER_WORDS = {
     10: "ten",
 }
 
+# Phonics sound for each letter, with a keyword so the voice model reads it as a sound, not a name.
+LETTER_SOUNDS = {
+    "a": "ă, ă, apple!",
+    "b": "b, b, ball!",
+    "c": "k, k, cat!",
+    "d": "d, d, dog!",
+    "e": "ĕ, ĕ, egg!",
+    "f": "fff, fff, fish!",
+    "g": "g, g, goat!",
+    "h": "h, h, hat!",
+    "i": "ĭ, ĭ, igloo!",
+    "j": "j, j, jam!",
+    "k": "k, k, kite!",
+    "l": "lll, lll, lion!",
+    "m": "mmm, mmm, moon!",
+    "n": "nnn, nnn, nest!",
+    "o": "ŏ, ŏ, octopus!",
+    "p": "p, p, pig!",
+    "q": "kw, kw, queen!",
+    "r": "rrr, rrr, rabbit!",
+    "s": "sss, sss, sun!",
+    "t": "t, t, turtle!",
+    "u": "ŭ, ŭ, umbrella!",
+    "v": "vvv, vvv, van!",
+    "w": "w, w, water!",
+    "x": "ks, ks, fox!",
+    "y": "y, y, yellow!",
+    "z": "zzz, zzz, zebra!",
+}
+
 
 def build_lines() -> dict[str, tuple[str, str]]:
     """Return mapping of clip key -> (text, speech_metadata style)."""
@@ -64,6 +94,22 @@ def build_lines() -> dict[str, tuple[str, str]]:
         lines[f"wrong_{n}"] = (
             f"No, {word} isn't next!",
             "playful, gentle, friendly, and encouraging, never stern",
+        )
+
+    phrase_style = "cheerful, playful, warm, and encouraging for little kids"
+    lines["letters_find"] = ("Find the letter that says...", phrase_style)
+    lines["letters_yes"] = ("Yes! You found it!", phrase_style)
+    lines["letters_new"] = ("Look! A new letter!", phrase_style)
+    lines["letters_explore"] = ("Tap any letter to hear it!", phrase_style)
+    lines["letters_win"] = ("Yay! You found the letters! Great job!", phrase_style)
+    for letter, sound in LETTER_SOUNDS.items():
+        lines[f"letter_{letter}"] = (
+            f"That's {letter.upper()}!",
+            "bright, friendly, and clear, saying the letter's name",
+        )
+        lines[f"sound_{letter}"] = (
+            sound,
+            "slow, clear phonics teacher: say the short pure letter sound twice with no 'uh' after it, then the word",
         )
     return lines
 

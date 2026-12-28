@@ -19,6 +19,14 @@ Source: [`src/template.html`](../../src/template.html). Tap number blocks in ord
 - **Round complete:** confetti, victory banner, and Dino's win line.
 - Tapping a completed number just repeats it ("Three!").
 
+## Letters lesson
+Pick **Letters** at the top. It appears once the [letter voice clips](../audio/voices.md) are bundled.
+- **Find It:** Dino says a sound and the child picks from 3 lowercase letters. After a miss, the right one glows.
+- **Free Play:** all 26 letters, tap any to hear its name and sound.
+- Starts with `s a t`. A new letter unlocks after a round when every current one is right on the first tap about 4 times in 5.
+- New and missed letters come up more often. `c` and `k` never appear together, and lookalikes such as `b`/`d` are avoided where possible.
+- Progress is saved on the device.
+
 ## Controls
 - Tap blocks, or press keys `1`–`9` (and `0` for 10).
 - Tap Dino or **Hear Dino** to hear the instructions again.
