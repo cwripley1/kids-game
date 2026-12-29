@@ -123,6 +123,10 @@ def build_lines() -> dict[str, tuple[str, str]]:
             f"That's {letter.upper()}!",
             "bright, friendly, and clear, saying the letter's name",
         )
+        lines[f"find_{letter}"] = (
+            f"Find the letter {letter.upper()}!",
+            "cheerful, clear, and encouraging for little kids, saying the letter's name",
+        )
         lines[f"sound_{letter}"] = (
             sound,
             LETTER_SOUND_STYLES.get(letter, LETTER_SOUND_STYLE),

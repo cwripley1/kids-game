@@ -23,8 +23,8 @@ Options: `--model`, `--voice`, `--delay` (seconds between requests, default `6`)
 
 ## Limits and cost
 The script sends one request per clip.
-- **Free tier:** 10 requests a day for this model (seen December 2026), so all 91 clips would take over a week.
-- **Paid tier:** all 91 clips cost roughly 10 cents or less, but Google usually asks for a $5 minimum prepayment. See [pricing](https://aistudio.google.com/docs/pricing) and [billing](https://aistudio.google.com/docs/billing).
+- **Free tier:** 10 requests a day for this model (seen December 2026), so all 117 clips would take about 12 days.
+- **Paid tier:** all 117 clips cost roughly 10 cents or less, but Google usually asks for a $5 minimum prepayment. See [pricing](https://aistudio.google.com/docs/pricing) and [billing](https://aistudio.google.com/docs/billing).
 
 Short rate limits (429) are retried automatically. A daily limit stops the script. Finished clips are kept, so rerun with `--only-missing` later.
 
@@ -38,7 +38,7 @@ Short rate limits (429) are retried automatically. A daily limit stops the scrip
 | Post-process | `ffmpeg` loudness-normalizes to mono, 24 kHz, 64 kbps MP3 |
 | Output | `assets/audio/mp3/*.mp3` + base64 manifest `assets/audio/voices.json` |
 
-## Clip keys (91 total)
+## Clip keys (117 total)
 | Key | Said when |
 |-----|-----------|
 | `intro`, `intro_5` | Round starts / tapping Dino (1–10 or 1–5) |
@@ -49,8 +49,11 @@ Short rate limits (429) are retried automatically. A daily limit stops the scrip
 | `letters_find`, `letters_yes`, `letters_new`, `letters_win`, `letters_explore` | Letters lesson phrases |
 | `letter_a`…`letter_z` | Letter name, e.g. "That's M!" |
 | `sound_a`…`sound_z` | Letter sound, e.g. "mmm, mmm, moon!" |
+| `find_a`…`find_z` | Find It prompt, e.g. "Find the letter M!", played before `sound_m` |
 
-The Letters tab stays hidden until every letter clip is in `voices.json`.
+A right tap in Find It plays `letter_<letter>` ("That's M!"). Until the `find_` clips exist, the prompt falls back to `letters_find` ("Find the letter that says...").
+
+The Letters tab stays hidden until every `letter_` and `sound_` clip is in `voices.json`.
 
 ## Fixing a letter sound
 Always check letter sounds by ear. Common problems are an extra "uh" ("buh" instead of "b") and wrong short vowels.
