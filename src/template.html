@@ -2188,7 +2188,7 @@
     function speakDinoGreeting() {
       ensureAudioContext();
       if (screen !== 'game') {
-        playMiniChime(true);
+        sayMenuLine();
         return;
       }
       if (lesson === 'letters') {
@@ -2501,6 +2501,17 @@
       return card;
     }
 
+    const MENU_LINES = {
+      home: { clip: 'menu_home', caption: 'What do you want to play?' },
+      levels: { clip: 'menu_levels', caption: 'Pick a level!' },
+    };
+
+    function sayMenuLine() {
+      const line = MENU_LINES[screen];
+      if (PIPER_VOICES[line.clip]) dinoSpeak(line.clip, line.caption);
+      else playMiniChime(true);
+    }
+
     function showScreen(name) {
       stopCurrentSpeech();
       setDinoMood('neutral');
@@ -2515,7 +2526,7 @@
       numberGrid.hidden = !inGame;
       progressDots.parentElement.hidden = !inGame;
       footerTipKbd.hidden = !inGame;
-      hearDinoBtn.hidden = !inGame;
+      hearDinoBtn.hidden = !inGame && !PIPER_VOICES[MENU_LINES[screen].clip];
       newRoundBtn.hidden = !inGame;
       gameNav.hidden = screen === 'home';
       levelsBtn.hidden = !(inGame && isLetters);
@@ -2530,7 +2541,7 @@
       brandBadge.textContent = '★';
       brandTitle.textContent = "Dino's Games";
       brandSub.textContent = 'Numbers and letters';
-      dinoCaption.textContent = 'What do you want to play?';
+      dinoCaption.textContent = MENU_LINES.home.caption;
       addMenuCard('Play Numbers', [['menu-art', '123'], ['menu-title', 'Numbers']], startNumbers);
       if (lettersReady) addMenuCard('Play Letters', [['menu-art', 'abc'], ['menu-title', 'Letters']], showLevels);
     }
@@ -2541,7 +2552,7 @@
       brandBadge.textContent = 'a';
       brandTitle.textContent = "Dino's Letter Lesson";
       brandSub.textContent = 'Each level adds more letters';
-      dinoCaption.textContent = 'Pick a level!';
+      dinoCaption.textContent = MENU_LINES.levels.caption;
       const nextUp = LETTER_LEVELS.findIndex((_, i) => !levelLetters(i + 1).every(isLearned)) + 1;
       LETTER_LEVELS.forEach((count, i) => {
         const level = i + 1;
@@ -2565,6 +2576,7 @@
         ['menu-art', 'a–z'],
         ['menu-note', 'Tap to hear any letter'],
       ], startFreePlay);
+      if (PIPER_VOICES.menu_levels) sayMenuLine();
     }
 
     function startNumbers() {
@@ -2591,7 +2603,10 @@
       startLetterRound();
     }
 
-    homeBtn.addEventListener('click', showHome);
+    homeBtn.addEventListener('click', () => {
+      showHome();
+      if (PIPER_VOICES.menu_home) sayMenuLine();
+    });
     levelsBtn.addEventListener('click', showLevels);
     bindInstantTap(nextLevelBtn, () => startLevel(letterProgress.level + 1));
 

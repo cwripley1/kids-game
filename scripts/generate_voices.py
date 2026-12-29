@@ -113,6 +113,8 @@ def build_lines() -> dict[str, tuple[str, str]]:
         )
 
     phrase_style = "cheerful, playful, warm, and encouraging for little kids"
+    lines["menu_home"] = ("What do you want to play?", phrase_style)
+    lines["menu_levels"] = ("Pick a level!", phrase_style)
     lines["letters_find"] = ("Find the letter that says...", phrase_style)
     lines["letters_yes"] = ("Yes! You found it!", phrase_style)
     lines["letters_new"] = ("Look! A new letter!", phrase_style)
