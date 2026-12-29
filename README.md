@@ -8,7 +8,7 @@ A toddler counting game voiced by Sparky, using Gemini TTS. It runs offline as a
 ## Features
 
 - Starts with numbers 1–5, with a 1–10 option.
-- Letters lesson: find the lowercase letter Dino says, or explore the alphabet.
+- Letters lesson: find the lowercase letter Dino says across 5 levels, or explore the alphabet.
 - Counting dots, glow hints, and a spoken "3! Correct!".
 - Background music with an on/off toggle.
 - Works offline.
