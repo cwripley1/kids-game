@@ -2225,7 +2225,12 @@
 
     function letterPromptCaption() {
       // Never print the answer while Dino can say it, or it becomes a matching game.
-      return soundEnabled ? 'Which letter says that? Tap me to hear it again!' : `Find this letter: ${letterTarget}`;
+      return soundEnabled ? 'Which letter is it? Tap me to hear it again!' : `Find this letter: ${letterTarget}`;
+    }
+
+    // "Find the letter S!" + "sss, sss, sun!". Until the find_ clips are made, use "Find the letter that says...".
+    function letterFindClips(c) {
+      return [PIPER_VOICES[`find_${c}`] ? `find_${c}` : 'letters_find', `sound_${c}`];
     }
 
     function repeatLetterPrompt() {
@@ -2235,7 +2240,7 @@
         launchConfetti();
         speakSequence(['letters_win'], 'Yay! You found the letters! Great job!', { mood: 'happy', bubbleTone: 'win' });
       } else if (!letterLocked) {
-        speakSequence(['letters_find', `sound_${letterTarget}`], letterPromptCaption());
+        speakSequence(letterFindClips(letterTarget), letterPromptCaption());
       }
     }
 
@@ -2278,7 +2283,7 @@
       letterLocked = false;
       renderLetterProgress();
       renderLetterGrid(pickLetterChoices(letterTarget));
-      const clips = ['letters_find', `sound_${letterTarget}`];
+      const clips = letterFindClips(letterTarget);
       if (isNew) clips.unshift('letters_new', `letter_${letterTarget}`, `sound_${letterTarget}`);
       speakSequence(clips, letterPromptCaption());
       if (isNew) document.getElementById(`tile-${letterTarget}`).classList.add('tile-hint');
@@ -2351,7 +2356,7 @@
         tileEl.classList.add('tile-done', 'tile-pop');
         addStarBadge(tileEl);
         renderLetterProgress();
-        speakSequence(['letters_yes', `sound_${c}`], `Yes! That's ${c}!`, {
+        speakSequence([`letter_${c}`], `That's ${c}!`, {
           mood: 'happy',
           bubbleTone: 'win',
           onDone: finishLetterQuestion,
@@ -2361,7 +2366,7 @@
 
       tileEl.classList.add('tile-wrong');
       document.getElementById(`tile-${letterTarget}`).classList.add('tile-hint');
-      speakSequence([`letter_${c}`, 'letters_find', `sound_${letterTarget}`], `That's ${c}. Try the glowing one!`, {
+      speakSequence([`letter_${c}`, ...letterFindClips(letterTarget)], `That's ${c}. Try the glowing one!`, {
         mood: 'oops',
       });
     }
