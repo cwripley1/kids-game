@@ -2116,6 +2116,7 @@
     const LETTER_ORDER = 'satmpinckehrdgoulfbjwvyzxq'.split('');
     const LETTER_ROUND_LENGTH = 8;
     const LETTER_START_COUNT = 3;
+    const LETTER_UNLOCK_STEP = 2;
     const LETTER_HISTORY = 5;
     const LETTER_SAVE_KEY = 'dino-letters-v1';
     const LOOKALIKES = ['bd', 'pq', 'bp', 'dq', 'mn', 'un', 'il', 'vw', 'vy', 'ij', 'gq'];
@@ -2204,7 +2205,7 @@
       return shuffled([target, ...clear.concat(similar).slice(0, 2)]);
     }
 
-    // Unlock one letter per round once every current letter is right on the first tap ~4 times in 5.
+    // Unlock two letters per round once every current letter is right on the first tap ~4 times in 5.
     function maybeUnlockLetter() {
       const letters = unlockedLetters();
       if (letters.length >= LETTER_ORDER.length) return;
@@ -2212,7 +2213,7 @@
         const tries = (letterProgress.history[c] || []).length;
         return tries >= 2 && letterHits(c) / tries >= 0.8;
       });
-      if (ready) letterProgress.unlocked++;
+      if (ready) letterProgress.unlocked = Math.min(LETTER_ORDER.length, letters.length + LETTER_UNLOCK_STEP);
     }
 
     function speakSequence(clips, caption, options = {}) {
