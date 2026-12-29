@@ -66,7 +66,7 @@ Short rate limits (429) are retried automatically. A daily limit stops the scrip
 
 A right tap in Find It plays `letter_<letter>` ("That's M!"). If a letter has no `find_` clip yet, its prompt falls back to `letters_find` ("Find the letter that says...").
 
-The Letters tab stays hidden until every `letter_` and `sound_` clip is in `voices.json`.
+The Letters card on the home page stays hidden until every `letter_` and `sound_` clip is in `voices.json`.
 
 ## Fixing a letter sound
 Always check letter sounds by ear. Common problems are an extra "uh" ("buh" instead of "b") and wrong short vowels.
