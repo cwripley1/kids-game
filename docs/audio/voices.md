@@ -37,7 +37,7 @@ isn't supported yet. See [cloud environments](https://code.claude.com/docs/en/cl
 ## Limits and cost
 The script sends one request per clip.
 - **Free tier:** 10 requests a day for this model (seen December 2026), so all 117 clips would take about 12 days.
-- **Paid tier:** all 117 clips cost roughly 10 cents or less, but Google usually asks for a $5 minimum prepayment. See [pricing](https://aistudio.google.com/docs/pricing) and [billing](https://aistudio.google.com/docs/billing).
+- **Paid tier (Tier 1):** 100 requests a day (seen December 2026), so all 117 clips take 2 days. They cost roughly 10 cents or less, but Google usually asks for a $5 minimum prepayment. See [pricing](https://aistudio.google.com/docs/pricing) and [billing](https://aistudio.google.com/docs/billing).
 
 Short rate limits (429) are retried automatically. A daily limit stops the script. Finished clips are kept, so rerun with `--only-missing` later.
 
@@ -64,7 +64,7 @@ Short rate limits (429) are retried automatically. A daily limit stops the scrip
 | `sound_a`…`sound_z` | Letter sound, e.g. "mmm, mmm, moon!" |
 | `find_a`…`find_z` | Find It prompt, e.g. "Find the letter M!", played before `sound_m` |
 
-A right tap in Find It plays `letter_<letter>` ("That's M!"). Until the `find_` clips exist, the prompt falls back to `letters_find` ("Find the letter that says...").
+A right tap in Find It plays `letter_<letter>` ("That's M!"). If a letter has no `find_` clip yet, its prompt falls back to `letters_find` ("Find the letter that says...").
 
 The Letters tab stays hidden until every `letter_` and `sound_` clip is in `voices.json`.
 
