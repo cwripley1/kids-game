@@ -21,6 +21,19 @@ picked by ear, and each run sounds a little different.
 
 Options: `--model`, `--voice`, `--delay` (seconds between requests, default `6`).
 
+## Cloud and Linux setup
+Claude Code cloud sessions run Ubuntu and start from a fresh clone, so they have no `.env.local` and may not have `ffmpeg`.
+Rebuilding the game with `build.py` needs neither. To make clips:
+
+1. **Install ffmpeg:** `apt update && apt install -y ffmpeg` (add `sudo` if you aren't root). To have it ready in every session,
+   put that line in the cloud environment's **Setup script**.
+2. **Add the key:** the repo owner sets `GEMINI_API_KEY` under **Environment variables** in the cloud environment's settings.
+   Anyone who uses that environment can read it. Never paste the key into chat or commit it.
+3. **Network:** the default access level allows `*.googleapis.com`, which covers the Gemini API.
+
+Cloud environments also have **Network secrets**, which keep a key off the machine. The script reads `GEMINI_API_KEY` itself, so that
+isn't supported yet. See [cloud environments](https://code.claude.com/docs/en/cloud-environments).
+
 ## Limits and cost
 The script sends one request per clip.
 - **Free tier:** 10 requests a day for this model (seen December 2026), so all 117 clips would take about 12 days.
