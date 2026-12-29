@@ -23,11 +23,11 @@ Edit `src/template.html`, never `index.html`.
 
 ## Regenerate voices (optional)
 
-This needs a `GEMINI_API_KEY`. Keep it in `.env.local`, which is gitignored and never bundled.
+This needs `ffmpeg` and a `GEMINI_API_KEY`. Keep the key in `.env.local`, which is gitignored and never bundled.
 
 ```bash
 cp .env.local.example .env.local   # then add your key
-python3 scripts/generate_voices.py
+python3 scripts/generate_voices.py --only-missing   # leave off the flag to redo every clip
 python3 scripts/build.py
 ```
 

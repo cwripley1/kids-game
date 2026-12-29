@@ -6,7 +6,10 @@ Editing the UI and running `python3 scripts/build.py` does **not** need a key, b
 ## 1. Get a key
 1. Open https://aistudio.google.com/apikey and sign in with a Google account.
 2. Click **Create API key**, name it (e.g. `kids-game-voices`), and copy it.
-3. Save it in your password manager. The free tier is enough for this project.
+3. Save it in your password manager.
+
+The free tier is enough for a few clips a day. To make many at once, click **Set up billing** next to the key's project on the
+[API keys page](https://aistudio.google.com/api-keys). The key stays the same. See [limits and cost](../audio/voices.md#limits-and-cost).
 
 ## 2. Store it locally (never commit it)
 ```bash
