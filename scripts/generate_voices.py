@@ -33,7 +33,7 @@ NUMBER_WORDS = {
 
 # Phonics sound for each letter, with a keyword so the voice model reads it as a sound, not a name.
 LETTER_SOUNDS = {
-    "a": "ă, ă, apple!",
+    "a": "aah, aah, apple!",
     "b": "b, b, ball!",
     "c": "k, k, cat!",
     "d": "d, d, dog!",
@@ -53,12 +53,28 @@ LETTER_SOUNDS = {
     "r": "rrr, rrr, rabbit!",
     "s": "sss, sss, sun!",
     "t": "t, t, turtle!",
-    "u": "ŭ, ŭ, umbrella!",
+    "u": "uhh, uhh, umbrella!",
     "v": "vvv, vvv, van!",
     "w": "w, w, water!",
     "x": "ks, ks, fox!",
     "y": "y, y, yellow!",
     "z": "zzz, zzz, zebra!",
+}
+
+LETTER_SOUND_STYLE = (
+    "slow, clear phonics teacher: say the short pure letter sound twice with no 'uh' after it, then the word"
+)
+# Letters whose sound needs its own direction.
+LETTER_SOUND_STYLES = {
+    "a": (
+        "American English phonics teacher, slow and clear: say the short A vowel /æ/ twice, "
+        "a bright, flat, wide-mouthed sound exactly like the start of 'apple' and 'ask', "
+        "never 'uh' and never 'ahh' as in 'father', then the word"
+    ),
+    "u": (
+        "American English phonics teacher, slow and clear: say the short U vowel /ʌ/ twice, "
+        "a plain relaxed 'uh' exactly as in 'up' and 'umbrella', then the word"
+    ),
 }
 
 
@@ -109,7 +125,7 @@ def build_lines() -> dict[str, tuple[str, str]]:
         )
         lines[f"sound_{letter}"] = (
             sound,
-            "slow, clear phonics teacher: say the short pure letter sound twice with no 'uh' after it, then the word",
+            LETTER_SOUND_STYLES.get(letter, LETTER_SOUND_STYLE),
         )
     return lines
 
