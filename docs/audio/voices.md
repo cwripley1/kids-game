@@ -5,17 +5,28 @@ Dino's voice ("Sparky", a playful baby dragon) is generated with the Gemini API 
 
 ## Requirements
 - A `GEMINI_API_KEY`: see [Gemini API key setup](../setup/gemini-api-key.md)
-- `ffmpeg` on your `PATH`
+- `ffmpeg` on your `PATH` (Windows: `winget install --id Gyan.FFmpeg --exact`, then open a new terminal)
 - Python 3 (standard library only, no `pip install` needed)
+- On Windows, set `PYTHONUTF8=1` first (PowerShell: `$env:PYTHONUTF8 = "1"`), because the script prints characters such as `ĕ`
 
 ## Generate
 ```bash
-python3 scripts/generate_voices.py                  # regenerate all clips
 python3 scripts/generate_voices.py --only-missing   # only create clips that don't exist yet
+python3 scripts/generate_voices.py                  # regenerate all clips
 python3 scripts/build.py                            # embed clips into index.html + Android assets
 ```
 
-Options: `--model`, `--voice`, `--delay` (seconds between requests, default `6` to respect free-tier rate limits).
+Use `--only-missing` unless you want a whole new set. A full regenerate **overwrites every clip**, including letter sounds that were
+picked by ear, and each run sounds a little different.
+
+Options: `--model`, `--voice`, `--delay` (seconds between requests, default `6`).
+
+## Limits and cost
+The script sends one request per clip.
+- **Free tier:** 10 requests a day for this model (seen December 2026), so all 91 clips would take over a week.
+- **Paid tier:** all 91 clips cost roughly 10 cents or less, but Google usually asks for a $5 minimum prepayment. See [pricing](https://aistudio.google.com/docs/pricing) and [billing](https://aistudio.google.com/docs/billing).
+
+Short rate limits (429) are retried automatically. A daily limit stops the script. Finished clips are kept, so rerun with `--only-missing` later.
 
 ## How it works
 | Step | Detail |
@@ -26,8 +37,6 @@ Options: `--model`, `--voice`, `--delay` (seconds between requests, default `6` 
 | Style | Per-line `speech_metadata` style (e.g. "cheerful, playful, bubbly") |
 | Post-process | `ffmpeg` loudness-normalizes to mono, 24 kHz, 64 kbps MP3 |
 | Output | `assets/audio/mp3/*.mp3` + base64 manifest `assets/audio/voices.json` |
-
-429 rate-limit responses are retried automatically.
 
 ## Clip keys (91 total)
 | Key | Said when |
@@ -43,10 +52,22 @@ Options: `--model`, `--voice`, `--delay` (seconds between requests, default `6` 
 
 The Letters tab stays hidden until every letter clip is in `voices.json`.
 
+## Fixing a letter sound
+Always check letter sounds by ear. Common problems are an extra "uh" ("buh" instead of "b") and wrong short vowels.
+
+1. Change the wording in `LETTER_SOUNDS`. If that isn't enough, give the letter its own direction in `LETTER_SOUND_STYLES`.
+2. Delete `assets/audio/mp3/sound_<letter>.mp3`.
+3. Run `generate_voices.py --only-missing`, listen, and repeat from step 2 until it sounds right. The same wording gives a different take each time.
+4. Run `build.py`, then commit the MP3, `voices.json`, both `index.html` files and the script.
+
+What worked for the short vowels: plain spellings (`aah, aah, apple!`, `uhh, uhh, umbrella!`) instead of `ă` and `ŭ`, plus a style that
+names the vowel and an example word. The default style says "no 'uh'", which is wrong for `u`, so `u` needs its own.
+
 ### Recording a letter sound yourself
 AI voices can add an "uh" to letter sounds ("muh" instead of "mmm"). To replace one, save your recording as
 `assets/audio/mp3/sound_m.mp3`, then run `generate_voices.py --only-missing` and `build.py`.
 Running without `--only-missing` overwrites your recordings.
 
-To change wording or style, edit `build_lines()` in the script, then regenerate and rebuild.
+## Changing other lines
+Edit `build_lines()` in the script, delete the MP3s you changed, then run `--only-missing` and rebuild.
 If a clip key is missing, the game falls back automatically (`correct_N` → `num_N`, `intro_5` → `intro`, `win_5` → `win`).
