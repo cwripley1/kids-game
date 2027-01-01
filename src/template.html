@@ -2808,6 +2808,27 @@
       }
     });
 
+    // Keep the Android back swipe inside the game. When the app is pinned, going
+    // back past the first page closes it and leaves the kids on a stuck splash
+    // screen. We keep one extra history entry on top and put it back whenever
+    // back removes it. Chrome skips entries added before the page has been
+    // touched, so we also add it again on taps (capture phase, since tile taps
+    // call preventDefault).
+    const BACK_GUARD = { dinoBackGuard: true };
+    function armBackGuard() {
+      if (!(history.state && history.state.dinoBackGuard)) {
+        try { history.pushState(BACK_GUARD, ''); } catch (err) { /* ignore */ }
+      }
+    }
+    window.addEventListener('popstate', () => {
+      try { history.pushState(BACK_GUARD, ''); } catch (err) { /* ignore */ }
+    });
+    window.addEventListener('pointerdown', armBackGuard, { capture: true, passive: true });
+    window.addEventListener('touchstart', armBackGuard, { capture: true, passive: true });
+    window.addEventListener('keydown', armBackGuard, { capture: true, passive: true });
+    try { history.replaceState({ dinoBase: true }, ''); } catch (err) { /* ignore */ }
+    armBackGuard();
+
     renderMouth(0);
     scheduleBlink();
     showHome();

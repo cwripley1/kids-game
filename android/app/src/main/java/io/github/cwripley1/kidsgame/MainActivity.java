@@ -3,7 +3,9 @@ package io.github.cwripley1.kidsgame;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -46,6 +48,22 @@ public class MainActivity extends Activity {
                 "UTF-8",
                 null
         );
+
+        // Android 13 and later: swallow the back gesture so it never closes the game.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    () -> { }
+            );
+        }
+    }
+
+    // Older Android: the back gesture or button does nothing. The game has its
+    // own on-screen buttons, and closing here would leave a pinned app stuck.
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        // Do nothing on purpose.
     }
 
     private String readAssetText(String filename) {
