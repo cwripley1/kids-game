@@ -313,6 +313,47 @@
       transform: scale(1.03);
     }
 
+    /* Picture of the letter's word, beside Dino */
+    .dino-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .letter-pic {
+      flex-shrink: 0;
+      width: 92px;
+      height: 92px;
+      padding: 8px;
+      border-radius: 24px;
+      background: #fffdf5;
+      border: 3px solid #f6d98a;
+      box-shadow: 0 6px 14px rgba(22, 51, 38, 0.12);
+    }
+
+    .letter-pic svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .letter-pic.is-popping {
+      animation: letterPicPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes letterPicPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.4) rotate(-12deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
     .speech-col {
       flex: 1;
       width: 100%;
@@ -960,6 +1001,13 @@
         height: 148px;
       }
 
+      .letter-pic {
+        width: 78px;
+        height: 78px;
+        padding: 6px;
+        border-radius: 20px;
+      }
+
       .speech-bubble::before,
       .speech-bubble::after {
         display: none;
@@ -1133,218 +1181,221 @@
 
       <!-- Dinosaur + Speech Bubble Area -->
       <section class="hero-row">
-        <button
-          id="dino-character-btn"
-          type="button"
-          aria-label="Tap Dino to hear instructions"
-          title="Tap Dino!"
-          class="dino-btn"
-        >
-          <svg
-            id="dino-svg"
-            viewBox="0 0 320 300"
-            class="dino-svg"
-            role="img"
-            aria-label="Friendly cartoon green dinosaur named Dino"
+        <div class="dino-pair">
+          <button
+            id="dino-character-btn"
+            type="button"
+            aria-label="Tap Dino to hear instructions"
+            title="Tap Dino!"
+            class="dino-btn"
           >
-            <defs>
-              <linearGradient id="dinoGreen" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#80DC63" />
-                <stop offset="65%" stop-color="#58BD43" />
-                <stop offset="100%" stop-color="#459E34" />
-              </linearGradient>
-              <linearGradient id="dinoBelly" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFF0A6" />
-                <stop offset="100%" stop-color="#FFD966" />
-              </linearGradient>
-              <linearGradient id="spikeOrange" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFB35C" />
-                <stop offset="100%" stop-color="#F27D24" />
-              </linearGradient>
-              <radialGradient id="cheekBlush" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FF7F99" stop-opacity="0.72" />
-                <stop offset="100%" stop-color="#FF7F99" stop-opacity="0" />
-              </radialGradient>
-            </defs>
+            <svg
+              id="dino-svg"
+              viewBox="0 0 320 300"
+              class="dino-svg"
+              role="img"
+              aria-label="Friendly cartoon green dinosaur named Dino"
+            >
+              <defs>
+                <linearGradient id="dinoGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#80DC63" />
+                  <stop offset="65%" stop-color="#58BD43" />
+                  <stop offset="100%" stop-color="#459E34" />
+                </linearGradient>
+                <linearGradient id="dinoBelly" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF0A6" />
+                  <stop offset="100%" stop-color="#FFD966" />
+                </linearGradient>
+                <linearGradient id="spikeOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFB35C" />
+                  <stop offset="100%" stop-color="#F27D24" />
+                </linearGradient>
+                <radialGradient id="cheekBlush" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FF7F99" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#FF7F99" stop-opacity="0" />
+                </radialGradient>
+              </defs>
 
-            <!-- Soft Ground Shadow -->
-            <ellipse cx="158" cy="274" rx="82" ry="13" fill="#68A382" opacity="0.25" />
+              <!-- Soft Ground Shadow -->
+              <ellipse cx="158" cy="274" rx="82" ry="13" fill="#68A382" opacity="0.25" />
 
-            <!-- Decorative Playful Sparkles -->
-            <path d="M44 74 L48 84 L58 88 L48 92 L44 102 L40 92 L30 88 L40 84 Z" fill="#FBBF24" opacity="0.85" />
-            <circle cx="272" cy="70" r="5" fill="#FBBF24" opacity="0.8" />
-            <path d="M274 114 L277 121 L284 124 L277 127 L274 134 L271 127 L264 124 L271 121 Z" fill="#60A5FA" opacity="0.75" />
+              <!-- Decorative Playful Sparkles -->
+              <path d="M44 74 L48 84 L58 88 L48 92 L44 102 L40 92 L30 88 L40 84 Z" fill="#FBBF24" opacity="0.85" />
+              <circle cx="272" cy="70" r="5" fill="#FBBF24" opacity="0.8" />
+              <path d="M274 114 L277 121 L284 124 L277 127 L274 134 L271 127 L264 124 L271 121 Z" fill="#60A5FA" opacity="0.75" />
 
-            <g id="dino-body-rig">
-              <!-- Wagging Tail -->
-              <g id="dino-tail">
-                <path d="M214 203 C220 191, 232 193, 230 207 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
-                <path d="M234 210 C242 200, 252 203, 248 216 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
-                <path d="M252 213 C260 205, 267 209, 263 220 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="2.5" stroke-linejoin="round" />
-                <path
-                  d="M192 206 C224 214, 256 218, 282 195 C286 191, 290 197, 284 208 C268 238, 230 250, 188 242 Z"
-                  fill="url(#dinoGreen)"
-                  stroke="#2B672B"
-                  stroke-width="4.5"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M202 238 C236 244, 264 232, 279 207 C266 225, 240 232, 206 230 Z"
-                  fill="url(#dinoBelly)"
-                />
-              </g>
-
-              <!-- Back Spikes on Torso -->
-              <path d="M202 156 C217 154, 222 167, 208 175 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
-              <path d="M206 178 C221 178, 225 191, 210 198 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
-
-              <!-- Torso -->
-              <path
-                d="M112 152 C98 182, 98 228, 120 248 C142 264, 184 264, 202 246 C218 228, 218 184, 202 152 Z"
-                fill="url(#dinoGreen)"
-                stroke="#2B672B"
-                stroke-width="4.5"
-                stroke-linejoin="round"
-              />
-
-              <!-- Sunny Yellow Belly -->
-              <path
-                d="M126 164 C118 194, 120 232, 134 248 C148 258, 174 256, 184 244 C194 228, 192 192, 182 164 Z"
-                fill="url(#dinoBelly)"
-              />
-
-              <!-- Left Leg -->
-              <path
-                d="M116 226 C108 246, 110 264, 122 270 C134 274, 146 270, 147 258 C148 244, 144 234, 140 226"
-                fill="url(#dinoGreen)"
-                stroke="#2B672B"
-                stroke-width="4.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <ellipse cx="116" cy="267" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
-              <ellipse cx="126" cy="270" rx="6" ry="4.2" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
-              <ellipse cx="137" cy="268" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
-
-              <!-- Right Leg -->
-              <path
-                d="M174 226 C172 244, 172 262, 184 270 C196 274, 210 268, 210 256 C210 242, 204 232, 198 224"
-                fill="url(#dinoGreen)"
-                stroke="#2B672B"
-                stroke-width="4.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <ellipse cx="180" cy="268" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
-              <ellipse cx="191" cy="270" rx="6" ry="4.2" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
-              <ellipse cx="202" cy="267" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
-
-              <!-- Left Waving Arm -->
-              <g id="dino-arm-left">
-                <path
-                  d="M114 176 C94 172, 78 164, 68 152 C63 146, 56 152, 62 162 C68 174, 86 188, 110 192"
-                  fill="url(#dinoGreen)"
-                  stroke="#2B672B"
-                  stroke-width="4.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <circle cx="62" cy="150" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
-                <circle cx="57" cy="158" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
-              </g>
-
-              <!-- Right Waving Arm -->
-              <g id="dino-arm-right">
-                <path
-                  d="M198 176 C218 172, 234 164, 244 152 C249 146, 256 152, 250 162 C244 174, 226 188, 202 192"
-                  fill="url(#dinoGreen)"
-                  stroke="#2B672B"
-                  stroke-width="4.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <circle cx="250" cy="150" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
-                <circle cx="255" cy="158" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
-              </g>
-
-              <!-- Head Group -->
-              <g id="dino-head-group">
-                <path d="M148 45 C154 24, 174 26, 176 48 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
-                <path d="M178 51 C194 36, 212 46, 206 67 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
-                <path d="M206 72 C225 65, 236 80, 222 96 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
-                <path d="M220 102 C238 100, 244 116, 226 126 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
-
-                <path
-                  d="M92 108 C92 64, 126 42, 162 44 C202 46, 228 74, 226 112 C225 148, 198 172, 156 172 C110 172, 84 148, 86 122 C86 116, 89 112, 92 108 Z"
-                  fill="url(#dinoGreen)"
-                  stroke="#2B672B"
-                  stroke-width="4.5"
-                  stroke-linejoin="round"
-                />
-
-                <ellipse cx="132" cy="64" rx="16" ry="7" fill="#B7F09B" opacity="0.55" transform="rotate(-14 132 64)" />
-                <circle cx="208" cy="116" r="4" fill="#439B33" opacity="0.55" />
-                <circle cx="215" cy="126" r="3" fill="#439B33" opacity="0.55" />
-
-                <ellipse cx="104" cy="126" rx="15" ry="9" fill="url(#cheekBlush)" />
-                <ellipse cx="198" cy="128" rx="16" ry="9" fill="url(#cheekBlush)" />
-
-                <path id="brow-left" d="M108 78 Q119 70 130 76" fill="none" stroke="#245724" stroke-width="3.5" stroke-linecap="round" />
-                <path id="brow-right" d="M168 76 Q180 70 192 78" fill="none" stroke="#245724" stroke-width="3.5" stroke-linecap="round" />
-
-                <g id="dino-eyes">
-                  <ellipse cx="120" cy="100" rx="15" ry="17" fill="#FFFFFF" stroke="#245724" stroke-width="3.2" />
-                  <ellipse cx="122" cy="102" rx="10" ry="12" fill="#184222" />
-                  <circle cx="117" cy="96" r="4.5" fill="#FFFFFF" />
-                  <circle cx="126" cy="108" r="2.2" fill="#FFFFFF" />
-
-                  <ellipse cx="176" cy="102" rx="16" ry="18" fill="#FFFFFF" stroke="#245724" stroke-width="3.2" />
-                  <ellipse cx="174" cy="104" rx="10.5" ry="12.5" fill="#184222" />
-                  <circle cx="169" cy="98" r="4.8" fill="#FFFFFF" />
-                  <circle cx="179" cy="110" r="2.3" fill="#FFFFFF" />
-                </g>
-
-                <g id="dino-eyelids" opacity="0">
-                  <path d="M104 100 Q120 112 136 100" fill="none" stroke="#245724" stroke-width="4" stroke-linecap="round" />
-                  <path d="M159 102 Q176 114 193 102" fill="none" stroke="#245724" stroke-width="4" stroke-linecap="round" />
-                </g>
-
-                <path d="M126 116 Q142 108 158 116" fill="none" stroke="#368030" stroke-width="2.5" stroke-linecap="round" opacity="0.5" />
-                <ellipse cx="133" cy="121" rx="3" ry="2.2" fill="#245724" transform="rotate(-15 133 121)" />
-                <ellipse cx="151" cy="121" rx="3" ry="2.2" fill="#245724" transform="rotate(15 151 121)" />
-
-                <!-- Animated Talking Mouth -->
-                <g id="dino-mouth-group">
+              <g id="dino-body-rig">
+                <!-- Wagging Tail -->
+                <g id="dino-tail">
+                  <path d="M214 203 C220 191, 232 193, 230 207 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
+                  <path d="M234 210 C242 200, 252 203, 248 216 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
+                  <path d="M252 213 C260 205, 267 209, 263 220 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="2.5" stroke-linejoin="round" />
                   <path
-                    id="dino-mouth-cavity"
-                    d="M122 136 Q150 144 178 136 Q170 146 150 146 Q130 146 122 136 Z"
-                    fill="#7C2232"
-                    stroke="#245724"
-                    stroke-width="3.4"
+                    d="M192 206 C224 214, 256 218, 282 195 C286 191, 290 197, 284 208 C268 238, 230 250, 188 242 Z"
+                    fill="url(#dinoGreen)"
+                    stroke="#2B672B"
+                    stroke-width="4.5"
                     stroke-linejoin="round"
                   />
-                  <ellipse
-                    id="dino-tongue"
-                    cx="150"
-                    cy="144"
-                    rx="14"
-                    ry="4"
-                    fill="#FF7B8E"
-                    opacity="0"
-                  />
                   <path
-                    id="dino-upper-lip"
-                    d="M118 134 Q150 146 182 134"
-                    fill="none"
-                    stroke="#245724"
-                    stroke-width="3.8"
-                    stroke-linecap="round"
+                    d="M202 238 C236 244, 264 232, 279 207 C266 225, 240 232, 206 230 Z"
+                    fill="url(#dinoBelly)"
                   />
                 </g>
+
+                <!-- Back Spikes on Torso -->
+                <path d="M202 156 C217 154, 222 167, 208 175 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
+                <path d="M206 178 C221 178, 225 191, 210 198 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3" stroke-linejoin="round" />
+
+                <!-- Torso -->
+                <path
+                  d="M112 152 C98 182, 98 228, 120 248 C142 264, 184 264, 202 246 C218 228, 218 184, 202 152 Z"
+                  fill="url(#dinoGreen)"
+                  stroke="#2B672B"
+                  stroke-width="4.5"
+                  stroke-linejoin="round"
+                />
+
+                <!-- Sunny Yellow Belly -->
+                <path
+                  d="M126 164 C118 194, 120 232, 134 248 C148 258, 174 256, 184 244 C194 228, 192 192, 182 164 Z"
+                  fill="url(#dinoBelly)"
+                />
+
+                <!-- Left Leg -->
+                <path
+                  d="M116 226 C108 246, 110 264, 122 270 C134 274, 146 270, 147 258 C148 244, 144 234, 140 226"
+                  fill="url(#dinoGreen)"
+                  stroke="#2B672B"
+                  stroke-width="4.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <ellipse cx="116" cy="267" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+                <ellipse cx="126" cy="270" rx="6" ry="4.2" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+                <ellipse cx="137" cy="268" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+
+                <!-- Right Leg -->
+                <path
+                  d="M174 226 C172 244, 172 262, 184 270 C196 274, 210 268, 210 256 C210 242, 204 232, 198 224"
+                  fill="url(#dinoGreen)"
+                  stroke="#2B672B"
+                  stroke-width="4.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <ellipse cx="180" cy="268" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+                <ellipse cx="191" cy="270" rx="6" ry="4.2" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+                <ellipse cx="202" cy="267" rx="5.5" ry="4" fill="#FFF4CC" stroke="#2B672B" stroke-width="2.5" />
+
+                <!-- Left Waving Arm -->
+                <g id="dino-arm-left">
+                  <path
+                    d="M114 176 C94 172, 78 164, 68 152 C63 146, 56 152, 62 162 C68 174, 86 188, 110 192"
+                    fill="url(#dinoGreen)"
+                    stroke="#2B672B"
+                    stroke-width="4.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="62" cy="150" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
+                  <circle cx="57" cy="158" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
+                </g>
+
+                <!-- Right Waving Arm -->
+                <g id="dino-arm-right">
+                  <path
+                    d="M198 176 C218 172, 234 164, 244 152 C249 146, 256 152, 250 162 C244 174, 226 188, 202 192"
+                    fill="url(#dinoGreen)"
+                    stroke="#2B672B"
+                    stroke-width="4.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="250" cy="150" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
+                  <circle cx="255" cy="158" r="3.5" fill="#FFF4CC" stroke="#2B672B" stroke-width="2" />
+                </g>
+
+                <!-- Head Group -->
+                <g id="dino-head-group">
+                  <path d="M148 45 C154 24, 174 26, 176 48 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
+                  <path d="M178 51 C194 36, 212 46, 206 67 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
+                  <path d="M206 72 C225 65, 236 80, 222 96 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
+                  <path d="M220 102 C238 100, 244 116, 226 126 Z" fill="url(#spikeOrange)" stroke="#B85312" stroke-width="3.5" stroke-linejoin="round" />
+
+                  <path
+                    d="M92 108 C92 64, 126 42, 162 44 C202 46, 228 74, 226 112 C225 148, 198 172, 156 172 C110 172, 84 148, 86 122 C86 116, 89 112, 92 108 Z"
+                    fill="url(#dinoGreen)"
+                    stroke="#2B672B"
+                    stroke-width="4.5"
+                    stroke-linejoin="round"
+                  />
+
+                  <ellipse cx="132" cy="64" rx="16" ry="7" fill="#B7F09B" opacity="0.55" transform="rotate(-14 132 64)" />
+                  <circle cx="208" cy="116" r="4" fill="#439B33" opacity="0.55" />
+                  <circle cx="215" cy="126" r="3" fill="#439B33" opacity="0.55" />
+
+                  <ellipse cx="104" cy="126" rx="15" ry="9" fill="url(#cheekBlush)" />
+                  <ellipse cx="198" cy="128" rx="16" ry="9" fill="url(#cheekBlush)" />
+
+                  <path id="brow-left" d="M108 78 Q119 70 130 76" fill="none" stroke="#245724" stroke-width="3.5" stroke-linecap="round" />
+                  <path id="brow-right" d="M168 76 Q180 70 192 78" fill="none" stroke="#245724" stroke-width="3.5" stroke-linecap="round" />
+
+                  <g id="dino-eyes">
+                    <ellipse cx="120" cy="100" rx="15" ry="17" fill="#FFFFFF" stroke="#245724" stroke-width="3.2" />
+                    <ellipse cx="122" cy="102" rx="10" ry="12" fill="#184222" />
+                    <circle cx="117" cy="96" r="4.5" fill="#FFFFFF" />
+                    <circle cx="126" cy="108" r="2.2" fill="#FFFFFF" />
+
+                    <ellipse cx="176" cy="102" rx="16" ry="18" fill="#FFFFFF" stroke="#245724" stroke-width="3.2" />
+                    <ellipse cx="174" cy="104" rx="10.5" ry="12.5" fill="#184222" />
+                    <circle cx="169" cy="98" r="4.8" fill="#FFFFFF" />
+                    <circle cx="179" cy="110" r="2.3" fill="#FFFFFF" />
+                  </g>
+
+                  <g id="dino-eyelids" opacity="0">
+                    <path d="M104 100 Q120 112 136 100" fill="none" stroke="#245724" stroke-width="4" stroke-linecap="round" />
+                    <path d="M159 102 Q176 114 193 102" fill="none" stroke="#245724" stroke-width="4" stroke-linecap="round" />
+                  </g>
+
+                  <path d="M126 116 Q142 108 158 116" fill="none" stroke="#368030" stroke-width="2.5" stroke-linecap="round" opacity="0.5" />
+                  <ellipse cx="133" cy="121" rx="3" ry="2.2" fill="#245724" transform="rotate(-15 133 121)" />
+                  <ellipse cx="151" cy="121" rx="3" ry="2.2" fill="#245724" transform="rotate(15 151 121)" />
+
+                  <!-- Animated Talking Mouth -->
+                  <g id="dino-mouth-group">
+                    <path
+                      id="dino-mouth-cavity"
+                      d="M122 136 Q150 144 178 136 Q170 146 150 146 Q130 146 122 136 Z"
+                      fill="#7C2232"
+                      stroke="#245724"
+                      stroke-width="3.4"
+                      stroke-linejoin="round"
+                    />
+                    <ellipse
+                      id="dino-tongue"
+                      cx="150"
+                      cy="144"
+                      rx="14"
+                      ry="4"
+                      fill="#FF7B8E"
+                      opacity="0"
+                    />
+                    <path
+                      id="dino-upper-lip"
+                      d="M118 134 Q150 146 182 134"
+                      fill="none"
+                      stroke="#245724"
+                      stroke-width="3.8"
+                      stroke-linecap="round"
+                    />
+                  </g>
+                </g>
               </g>
-            </g>
-          </svg>
-        </button>
+            </svg>
+          </button>
+          <div id="letter-picture" class="letter-pic" role="img" hidden></div>
+        </div>
 
         <!-- Speech Bubble + Progress -->
         <div class="speech-col">
@@ -1515,6 +1566,7 @@
     const playAgainBtn = document.getElementById('play-again-btn');
     const dinoCharacterBtn = document.getElementById('dino-character-btn');
     const hearDinoBtn = document.getElementById('hear-dino-btn');
+    const letterPicture = document.getElementById('letter-picture');
 
     function resolveClipKey(preferredKey, fallbackKey) {
       return PIPER_VOICES[preferredKey] ? preferredKey : fallbackKey;
@@ -2378,6 +2430,228 @@
       });
     }
 
+    // Small cartoon picture for each letter's word, shown beside Dino. Drawn here so they work offline.
+    const EYE = (x, y, r = 4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#4a3426" stroke="none"/>`;
+    const LETTER_PICTURES = {
+      a: ['apple', `
+        <path d="M50 30 C38 20 16 24 16 50 C16 74 34 90 50 84 C66 90 84 74 84 50 C84 24 62 20 50 30 Z" fill="#ef4444"/>
+        <path d="M50 30 C50 22 52 16 56 11" stroke-width="4.5"/>
+        <path d="M54 22 C60 10 74 9 80 13 C74 24 62 27 54 22 Z" fill="#4ade80"/>
+        <path d="M28 48 C28 40 32 35 38 33" stroke="#ffffff" stroke-width="5" opacity="0.75"/>`],
+      b: ['ball', `
+        <circle cx="50" cy="52" r="34" fill="#60a5fa"/>
+        <path d="M50 18 C34 34 34 70 50 86 C66 70 66 34 50 18 Z" fill="#ef4444"/>
+        <path d="M50 18 C43 34 43 70 50 86 C57 70 57 34 50 18 Z" fill="#fde047"/>
+        <path d="M26 40 C28 33 33 28 38 26" stroke="#ffffff" stroke-width="5" opacity="0.75"/>`],
+      c: ['cat', `
+        <path d="M22 42 L20 14 L40 28 C46 26 54 26 60 28 L80 14 L78 42 C86 54 82 78 50 80 C18 78 14 54 22 42 Z" fill="#fb923c"/>
+        <path d="M25 22 L26 34 L34 29 Z M75 22 L74 34 L66 29 Z" fill="#f9a8d4" stroke="none"/>
+        ${EYE(38, 50, 4.5)}${EYE(62, 50, 4.5)}
+        <path d="M46 60 L54 60 L50 65 Z" fill="#f472b6" stroke-width="2.5"/>
+        <path d="M50 65 C48 70 43 70 41 67 M50 65 C52 70 57 70 59 67" stroke-width="2.5"/>
+        <path d="M30 61 L12 58 M30 66 L13 70 M70 61 L88 58 M70 66 L87 70" stroke-width="2"/>`],
+      d: ['dog', `
+        <ellipse cx="50" cy="52" rx="26" ry="28" fill="#e0b27a"/>
+        <path d="M30 28 C14 28 8 56 18 68 C28 64 32 48 32 36 Z" fill="#8b5a2b"/>
+        <path d="M70 28 C86 28 92 56 82 68 C72 64 68 48 68 36 Z" fill="#8b5a2b"/>
+        <ellipse cx="50" cy="65" rx="14" ry="10" fill="#fdecc8"/>
+        ${EYE(41, 46)}${EYE(59, 46)}
+        <ellipse cx="50" cy="59" rx="6" ry="4.5" fill="#4a3426"/>
+        <path d="M50 63 L50 68 M44 70 C47 73 53 73 56 70" stroke-width="2.5"/>`],
+      e: ['egg', `
+        <path d="M50 14 C30 14 20 46 20 60 C20 78 34 88 50 88 C66 88 80 78 80 60 C80 46 70 14 50 14 Z" fill="#fff4dc"/>
+        <circle cx="60" cy="40" r="2" fill="#d6b98c" stroke="none"/><circle cx="66" cy="56" r="1.8" fill="#d6b98c" stroke="none"/>
+        <circle cx="54" cy="70" r="2" fill="#d6b98c" stroke="none"/>
+        <path d="M32 50 C33 40 37 32 42 27" stroke="#ffffff" stroke-width="5" opacity="0.9"/>`],
+      f: ['fish', `
+        <path d="M68 50 L90 30 L88 70 Z" fill="#0ea5e9"/>
+        <path d="M40 31 C44 20 56 20 58 32 Z" fill="#0ea5e9"/>
+        <path d="M12 50 C24 28 58 26 74 50 C58 74 24 72 12 50 Z" fill="#38bdf8"/>
+        ${EYE(28, 46, 4.5)}
+        <path d="M16 55 C19 57 22 57 24 55" stroke-width="2.2"/>
+        <path d="M46 40 C50 46 50 54 46 60" stroke-width="2.5"/>
+        <circle cx="14" cy="28" r="3.5" stroke-width="2"/><circle cx="22" cy="18" r="2.5" stroke-width="2"/>`],
+      g: ['goat', `
+        <path d="M43 70 C45 80 50 92 50 92 C50 92 55 80 57 70 Z" fill="#cfd4da"/>
+        <path d="M40 31 C36 18 28 12 19 14 C27 18 31 25 33 33 Z" fill="#b08968"/>
+        <path d="M60 31 C64 18 72 12 81 14 C73 18 69 25 67 33 Z" fill="#b08968"/>
+        <path d="M35 38 C25 35 16 39 11 44 C19 49 28 47 36 44 Z" fill="#cfd4da"/>
+        <path d="M65 38 C75 35 84 39 89 44 C81 49 72 47 64 44 Z" fill="#cfd4da"/>
+        <path d="M33 34 C33 25 67 25 67 34 C67 50 63 72 50 76 C37 72 33 50 33 34 Z" fill="#eef0f2"/>
+        ${EYE(42, 46)}${EYE(58, 46)}
+        <path d="M46 62 L47 64.5 M54 62 L53 64.5" stroke-width="2.5"/>
+        <path d="M45 68 C48 70 52 70 55 68" stroke-width="2.2"/>`],
+      h: ['hat', `
+        <ellipse cx="50" cy="72" rx="40" ry="11" fill="#3b82f6"/>
+        <path d="M28 72 C28 42 34 28 50 28 C66 28 72 42 72 72 C60 76 40 76 28 72 Z" fill="#3b82f6"/>
+        <path d="M28.6 58 C40 62 60 62 71.4 58 L71.8 66 C60 70 40 70 28.2 66 Z" fill="#facc15"/>
+        <path d="M36 50 C36 42 39 37 44 34" stroke="#ffffff" stroke-width="4" opacity="0.6"/>`],
+      i: ['igloo', `
+        <path d="M12 80 C12 42 28 24 50 24 C72 24 88 42 88 80 Z" fill="#e0f2fe"/>
+        <path d="M16 62 H38 M62 62 H84 M24 45 H76 M34 32 H66 M31 45 V62 M69 45 V62 M50 24 V45 M42 32 V45 M58 32 V45 M24 62 V80 M76 62 V80" stroke="#7cc4ea" stroke-width="2.5"/>
+        <path d="M38 80 V64 C38 52 62 52 62 64 V80 Z" fill="#60758f"/>
+        <path d="M6 80 H94"/>`],
+      j: ['jam', `
+        <rect x="24" y="32" width="52" height="54" rx="12" fill="#dc2626"/>
+        <path d="M31 44 V74" stroke="#ffffff" stroke-width="4" opacity="0.5"/>
+        <rect x="20" y="18" width="60" height="16" rx="5" fill="#fbbf24"/>
+        <rect x="35" y="48" width="32" height="24" rx="5" fill="#fff7e6"/>
+        <path d="M51 55 C45 51 43 60 51 67 C59 60 57 51 51 55 Z" fill="#ef4444" stroke-width="2"/>
+        <path d="M48 53 L51 55 L54 53" stroke="#22c55e" stroke-width="2"/>`],
+      k: ['kite', `
+        <path d="M50 8 L78 38 L50 70 L22 38 Z" fill="#f472b6"/>
+        <path d="M50 8 L22 38 L50 38 Z M50 38 L78 38 L50 70 Z" fill="#fde047"/>
+        <path d="M50 8 V70 M22 38 H78" stroke-width="2.5"/>
+        <path d="M50 70 C42 78 58 82 50 92" stroke-width="2.5"/>
+        <path d="M44 76 L50 79 L44 82 Z M56 84 L50 87 L56 90 Z" fill="#60a5fa" stroke-width="2"/>`],
+      l: ['lion', `
+        <g fill="#e8871e">
+          <circle cx="78" cy="52" r="13"/><circle cx="72.7" cy="68.5" r="13"/><circle cx="58.7" cy="78.6" r="13"/>
+          <circle cx="41.3" cy="78.6" r="13"/><circle cx="27.3" cy="68.5" r="13"/><circle cx="22" cy="52" r="13"/>
+          <circle cx="27.3" cy="35.5" r="13"/><circle cx="41.3" cy="25.4" r="13"/><circle cx="58.7" cy="25.4" r="13"/>
+          <circle cx="72.7" cy="35.5" r="13"/>
+        </g>
+        <circle cx="50" cy="52" r="25" fill="#fcd34d"/>
+        <ellipse cx="50" cy="64" rx="12" ry="9" fill="#fff1c1"/>
+        ${EYE(41, 47)}${EYE(59, 47)}
+        <path d="M45 58 L55 58 L50 63 Z" fill="#8b5a2b" stroke-width="2.5"/>
+        <path d="M50 63 C48 68 44 68 42 66 M50 63 C52 68 56 68 58 66" stroke-width="2.2"/>`],
+      m: ['moon', `
+        <path d="M62 12 C40 16 24 34 24 54 C24 74 42 90 62 90 C72 90 80 86 86 80 C60 82 44 66 44 50 C44 34 52 20 62 12 Z" fill="#fde047"/>
+        <path d="M76 20 L78.5 27 L85 29.5 L78.5 32 L76 39 L73.5 32 L67 29.5 L73.5 27 Z" fill="#fde047" stroke-width="2"/>
+        <path d="M86 50 L87.5 54 L91.5 55.5 L87.5 57 L86 61 L84.5 57 L80.5 55.5 L84.5 54 Z" fill="#fde047" stroke-width="1.8"/>
+        <path d="M30 58 C31 50 34 42 39 35" stroke="#ffffff" stroke-width="4" opacity="0.7"/>`],
+      n: ['nest', `
+        <ellipse cx="36" cy="50" rx="9" ry="11" fill="#bfe8fb"/>
+        <ellipse cx="64" cy="50" rx="9" ry="11" fill="#bfe8fb"/>
+        <ellipse cx="50" cy="45" rx="9" ry="11" fill="#bfe8fb"/>
+        <path d="M10 52 C14 84 86 84 90 52 C70 61 30 61 10 52 Z" fill="#b7791f"/>
+        <path d="M16 62 C34 69 66 69 84 62 M24 71 C40 76 60 76 76 71 M30 58 L40 66 M62 60 L54 70" stroke="#7a4a10" stroke-width="2.5"/>`],
+      o: ['octopus', `
+        <g stroke-width="12">
+          <path d="M30 50 C26 64 16 66 13 77"/><path d="M43 52 C41 66 34 74 36 86"/>
+          <path d="M57 52 C59 66 66 74 64 86"/><path d="M70 50 C74 64 84 66 87 77"/>
+        </g>
+        <g stroke="#c084fc" stroke-width="6">
+          <path d="M30 50 C26 64 16 66 13 77"/><path d="M43 52 C41 66 34 74 36 86"/>
+          <path d="M57 52 C59 66 66 74 64 86"/><path d="M70 50 C74 64 84 66 87 77"/>
+        </g>
+        <path d="M23 50 C23 26 36 14 50 14 C64 14 77 26 77 50 C77 60 23 60 23 50 Z" fill="#c084fc"/>
+        ${EYE(40, 38, 4.5)}${EYE(60, 38, 4.5)}
+        <path d="M43 48 C47 52 53 52 57 48" stroke-width="2.5"/>
+        <circle cx="33" cy="47" r="4" fill="#f9a8d4" stroke="none"/><circle cx="67" cy="47" r="4" fill="#f9a8d4" stroke="none"/>`],
+      p: ['pig', `
+        <path d="M26 36 L22 14 L44 28 Z" fill="#f472b6"/>
+        <path d="M74 36 L78 14 L56 28 Z" fill="#f472b6"/>
+        <ellipse cx="50" cy="54" rx="32" ry="28" fill="#f9b4d6"/>
+        ${EYE(38, 46)}${EYE(62, 46)}
+        <ellipse cx="50" cy="63" rx="13" ry="9" fill="#f472b6"/>
+        <ellipse cx="45" cy="63" rx="2.5" ry="3.5" fill="#4a3426" stroke="none"/>
+        <ellipse cx="55" cy="63" rx="2.5" ry="3.5" fill="#4a3426" stroke="none"/>`],
+      q: ['queen', `
+        <path d="M24 60 C22 40 34 33 50 33 C66 33 78 40 76 60 C76 74 72 84 66 88 L64 62 L36 62 L34 88 C28 84 24 74 24 60 Z" fill="#a0522d"/>
+        <circle cx="50" cy="60" r="22" fill="#fcd9b6"/>
+        <path d="M30 52 C36 42 44 40 50 44 C56 40 64 42 70 52 C66 44 58 38 50 38 C42 38 34 44 30 52 Z" fill="#a0522d" stroke-width="2.5"/>
+        <path d="M32 38 L29 14 L40 25 L50 9 L60 25 L71 14 L68 38 Z" fill="#facc15"/>
+        <circle cx="50" cy="28" r="3.5" fill="#ef4444" stroke-width="2"/>
+        ${EYE(42, 59, 3.5)}${EYE(58, 59, 3.5)}
+        <path d="M43 68 C47 72 53 72 57 68" stroke-width="2.5"/>
+        <circle cx="36" cy="66" r="3.5" fill="#f9a8d4" stroke="none"/><circle cx="64" cy="66" r="3.5" fill="#f9a8d4" stroke="none"/>`],
+      r: ['rabbit', `
+        <path d="M36 42 C28 26 30 6 38 6 C46 6 46 26 44 42 Z" fill="#e7e5e4"/>
+        <path d="M64 42 C72 26 70 6 62 6 C54 6 54 26 56 42 Z" fill="#e7e5e4"/>
+        <path d="M37.5 34 C34 24 35 13 38.5 13 C42 13 42 24 41 34 Z M62.5 34 C66 24 65 13 61.5 13 C58 13 58 24 59 34 Z" fill="#f9a8d4" stroke="none"/>
+        <ellipse cx="50" cy="61" rx="27" ry="24" fill="#e7e5e4"/>
+        ${EYE(40, 55)}${EYE(60, 55)}
+        <path d="M46.5 63 L53.5 63 L50 67 Z" fill="#f472b6" stroke-width="2.2"/>
+        <rect x="46.5" y="70" width="7" height="7" rx="1.5" fill="#ffffff" stroke-width="2"/>
+        <path d="M50 67 C49 71 45 72 42 70 M50 67 C51 71 55 72 58 70" stroke-width="2.2"/>
+        <path d="M32 64 L16 62 M32 69 L17 73 M68 64 L84 62 M68 69 L83 73" stroke-width="2"/>`],
+      s: ['sun', `
+        <path d="M80 50 H92 M71.2 71.2 L79.7 79.7 M50 80 V92 M28.8 71.2 L20.3 79.7 M20 50 H8 M28.8 28.8 L20.3 20.3 M50 20 V8 M71.2 28.8 L79.7 20.3" stroke="#f59e0b" stroke-width="6"/>
+        <circle cx="50" cy="50" r="25" fill="#fde047"/>
+        ${EYE(42, 45)}${EYE(58, 45)}
+        <path d="M40 56 C45 63 55 63 60 56" stroke-width="3"/>
+        <circle cx="36" cy="55" r="3.5" fill="#fb923c" opacity="0.6" stroke="none"/><circle cx="64" cy="55" r="3.5" fill="#fb923c" opacity="0.6" stroke="none"/>`],
+      t: ['turtle', `
+        <circle cx="15" cy="55" r="10" fill="#86efac"/>
+        <rect x="28" y="60" width="13" height="17" rx="5" fill="#86efac"/>
+        <rect x="63" y="60" width="13" height="17" rx="5" fill="#86efac"/>
+        <path d="M20 64 C20 38 36 28 52 28 C68 28 84 38 84 64 Z" fill="#22c55e"/>
+        <path d="M36 64 L40 46 L52 38 L64 46 L68 64 M40 46 L28 50 M64 46 L77 50 M52 38 V29" stroke="#166534" stroke-width="2.5"/>
+        <rect x="17" y="60" width="70" height="8" rx="4" fill="#16a34a"/>
+        <path d="M86 61 L97 65.5 L86 68 Z" fill="#86efac"/>
+        ${EYE(12, 52, 2.6)}
+        <path d="M9 59 C11 61 14 61 16 59" stroke-width="2"/>`],
+      u: ['umbrella', `
+        <path d="M50 52 V80 C50 88 40 88 40 80" stroke-width="4.5"/>
+        <path d="M50 12 V6" stroke-width="4"/>
+        <path d="M10 52 C10 26 30 12 50 12 C70 12 90 26 90 52 C84 46 76 46 70 52 C64 46 56 46 50 52 C44 46 36 46 30 52 C24 46 16 46 10 52 Z" fill="#ef4444"/>
+        <path d="M50 12 C42 24 36 38 30 52 C36 46 44 46 50 52 C56 46 64 46 70 52 C64 38 58 24 50 12 Z" fill="#fde047"/>`],
+      v: ['van', `
+        <path d="M10 70 V42 C10 36 14 32 20 32 H62 C68 32 72 34 76 40 L86 52 C90 54 92 58 92 62 V70 Z" fill="#3b82f6"/>
+        <path d="M64 38 H70 C72 38 74 40 75.5 42 L81 52 H64 Z" fill="#bae6fd"/>
+        <rect x="17" y="38" width="17" height="14" rx="3" fill="#bae6fd"/>
+        <rect x="40" y="38" width="17" height="14" rx="3" fill="#bae6fd"/>
+        <circle cx="88" cy="61" r="2.5" fill="#fde047" stroke-width="1.5"/>
+        <circle cx="28" cy="72" r="9" fill="#374151"/><circle cx="72" cy="72" r="9" fill="#374151"/>
+        <circle cx="28" cy="72" r="3.5" fill="#d1d5db" stroke="none"/><circle cx="72" cy="72" r="3.5" fill="#d1d5db" stroke="none"/>`],
+      w: ['water', `
+        <path d="M24 16 L32 88 H68 L76 16 Z" fill="#f0f9ff"/>
+        <path d="M27.2 44 C38 39 46 48 56 43 C64 40 70 42 72.8 44 L68 88 H32 Z" fill="#38bdf8" stroke="none"/>
+        <path d="M27.2 44 C38 39 46 48 56 43 C64 40 70 42 72.8 44" stroke="#0284c7" stroke-width="2.5"/>
+        <path d="M24 16 L32 88 H68 L76 16 Z"/>
+        <path d="M33 24 L37 62" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+        <path d="M86 20 C80 30 80 36 86 36 C92 36 92 30 86 20 Z" fill="#38bdf8" stroke-width="2.5"/>`],
+      x: ['fox', `
+        <path d="M16 30 L20 10 L38 26 C46 24 54 24 62 26 L80 10 L84 30 C86 48 70 70 50 84 C30 70 14 48 16 30 Z" fill="#f97316"/>
+        <path d="M22 17 L33 26 L23 29 Z M78 17 L67 26 L77 29 Z" fill="#7c2d12" stroke="none"/>
+        <path d="M21 44 C32 52 42 58 50 60 C58 58 68 52 79 44 C73 62 61 74 50 83 C39 74 27 62 21 44 Z" fill="#fff7ed" stroke-width="2.5"/>
+        ${EYE(37, 43, 4.5)}${EYE(63, 43, 4.5)}
+        <ellipse cx="50" cy="75" rx="5" ry="3.8" fill="#4a3426"/>`],
+      y: ['yellow', `
+        <path d="M12 24 C28 14 38 30 54 18 C64 11 74 20 88 12 M10 44 C24 36 34 48 48 38" stroke="#facc15" stroke-width="8"/>
+        <path d="M26 74 L70 30 L84 44 L40 88 Z" fill="#facc15"/>
+        <path d="M26 74 L40 88 L16 94 Z" fill="#fde68a"/>
+        <path d="M16 94 L19.5 83.5 L26.5 90.5 Z" fill="#ca8a04" stroke-width="2"/>
+        <path d="M37 63 L51 77 M59 41 L73 55" stroke="#ca8a04" stroke-width="3"/>`],
+      z: ['zebra', `
+        <path d="M36 26 L26 7 L45 18 Z M64 26 L74 7 L55 18 Z" fill="#ffffff"/>
+        <path d="M31 26 C31 12 69 12 69 26 L67 62 C67 84 33 84 33 62 Z" fill="#ffffff"/>
+        <path d="M42 15 L44 4 L50 12 L56 4 L58 15 Z" fill="#4a3426"/>
+        <g stroke-width="4">
+          <path d="M31.5 31 C37 32 41 35 43 38 M32 41 C35.5 42 37.5 43.5 38.5 46 M32.5 51 C35 52 36.5 53.5 37 56"/>
+          <path d="M68.5 31 C63 32 59 35 57 38 M68 41 C64.5 42 62.5 43.5 61.5 46 M67.5 51 C65 52 63.5 53.5 63 56"/>
+          <path d="M44 18 C46 23 46 27 44 31 M56 18 C54 23 54 27 56 31 M50 16 V33"/>
+        </g>
+        <ellipse cx="50" cy="68" rx="16" ry="12" fill="#a8adb5"/>
+        ${EYE(44.5, 50)}${EYE(55.5, 50)}
+        <ellipse cx="45" cy="67" rx="2.2" ry="3" fill="#4a3426" stroke="none"/>
+        <ellipse cx="55" cy="67" rx="2.2" ry="3" fill="#4a3426" stroke="none"/>
+        <path d="M45 74 C48 76 52 76 55 74" stroke-width="2.2"/>`],
+    };
+
+    function showLetterPicture(c) {
+      const [word, art] = LETTER_PICTURES[c] || [];
+      if (!word) {
+        hideLetterPicture();
+        return;
+      }
+      letterPicture.innerHTML =
+        `<svg viewBox="0 0 100 100" fill="none" stroke="#4a3426" stroke-width="3.5" ` +
+        `stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${art}</svg>`;
+      letterPicture.setAttribute('aria-label', `A picture of a ${word}`);
+      letterPicture.hidden = false;
+      letterPicture.classList.remove('is-popping');
+      void letterPicture.offsetWidth;
+      letterPicture.classList.add('is-popping');
+    }
+
+    function hideLetterPicture() {
+      letterPicture.hidden = true;
+      letterPicture.innerHTML = '';
+    }
+
     function letterPromptCaption() {
       // Never print the answer while Dino can say it, or it becomes a matching game.
       return soundEnabled ? 'Which letter is it? Tap me to hear it again!' : `Find this letter: ${letterTarget}`;
@@ -2438,6 +2712,7 @@
       letterLocked = false;
       renderLetterProgress();
       renderLetterGrid(pickLetterChoices(letterTarget));
+      showLetterPicture(letterTarget);
       const clips = letterFindClips(letterTarget);
       if (isNew) clips.unshift('letters_new', `letter_${letterTarget}`, `sound_${letterTarget}`);
       speakSequence(clips, letterPromptCaption());
@@ -2462,6 +2737,7 @@
       numberGrid.classList.toggle('is-letters', !letterFreePlay);
       numberGrid.classList.toggle('is-alphabet', letterFreePlay);
       footerTipKbd.textContent = 'Tip: Tap a letter or press its key.';
+      hideLetterPicture();
       if (letterFreePlay) {
         renderLetterGrid('abcdefghijklmnopqrstuvwxyz'.split(''));
         repeatLetterPrompt();
@@ -2477,6 +2753,7 @@
       }
       letterLocked = false;
       roundFinished = true;
+      hideLetterPicture();
       saveLetterProgress();
       const letters = levelLetters();
       const learned = letters.filter(isLearned).length;
@@ -2499,6 +2776,7 @@
 
       if (letterFreePlay) {
         tileEl.classList.add('tile-pop');
+        showLetterPicture(c);
         speakSequence([`letter_${c}`, `sound_${c}`], `That's ${c}!`);
         return;
       }
@@ -2580,6 +2858,7 @@
       speechBubble.classList.remove('tone-wrong', 'tone-win');
       confettiLayer.innerHTML = '';
       screen = name;
+      hideLetterPicture();
       const inGame = screen === 'game';
       const isLetters = lesson === 'letters';
       menuGrid.hidden = inGame;
