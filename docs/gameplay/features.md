@@ -39,7 +39,8 @@ Source: [`src/template.html`](../../src/template.html). Dino talks and lip-syncs
 ## Letters lesson
 Pick **Letters** on the home page. The card appears once the [letter voice clips](../audio/voices.md) are bundled.
 - **Find It:** Dino says the letter's name, its sound and a word ("Find the letter S! sss, sss, sun!") and the child picks from 3 lowercase letters. A right tap gets "That's S!". After a miss, the right one glows.
-- **Free Play:** all 26 letters, tap any to hear its name and sound.
+- **Pictures:** while a letter is asked, a small cartoon of its word (a sun for s) shows beside Dino. The 26 drawings are inline SVG in `LETTER_PICTURES`, one per word in `LETTER_SOUNDS` in `scripts/generate_voices.py`; change both together.
+- **Free Play:** all 26 letters, tap any to hear its name and sound and see its picture.
 - **Levels** set how many letters Find It uses. Each level keeps the earlier letters and adds more. All levels are always open.
 
 | Level | Adds | Letters in play |
