@@ -7,6 +7,7 @@ Source: [`src/template.html`](../../src/template.html). Dino talks and lip-syncs
 - **Number levels:** count 1 to 5, 1 to 10 or 1 to 20.
 - **Letter levels:** pick level 1 to 5, or Free Play.
 - **Home** and **Levels** buttons above the game lead back at any time.
+- The phone's back swipe or back button does nothing, so a pinned app can't be swiped out of the game. Use the on-screen buttons to move between screens.
 
 ## Numbers defaults (tuned for a 3-year-old)
 | Feature | Default | Control |
