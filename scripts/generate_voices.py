@@ -29,6 +29,16 @@ NUMBER_WORDS = {
     8: "eight",
     9: "nine",
     10: "ten",
+    11: "eleven",
+    12: "twelve",
+    13: "thirteen",
+    14: "fourteen",
+    15: "fifteen",
+    16: "sixteen",
+    17: "seventeen",
+    18: "eighteen",
+    19: "nineteen",
+    20: "twenty",
 }
 
 # Phonics sound for each letter, with a keyword so the voice model reads it as a sound, not a name.
@@ -89,12 +99,20 @@ def build_lines() -> dict[str, tuple[str, str]]:
             "Hi! I'm Dino! Tap the numbers in order, from one to five!",
             "cheerful, playful, bubbly, and welcoming for little kids",
         ),
+        "intro_20": (
+            "Hi! I'm Dino! Tap the numbers in order, from one to twenty!",
+            "cheerful, playful, bubbly, and welcoming for little kids",
+        ),
         "win": (
             "Yay! You did it! One through ten! Great job!",
             "excited, joyful, celebratory, and encouraging for little kids",
         ),
         "win_5": (
             "Yay! You did it! One through five! Great job!",
+            "excited, joyful, celebratory, and encouraging for little kids",
+        ),
+        "win_20": (
+            "Yay! You did it! One through twenty! Great job!",
             "excited, joyful, celebratory, and encouraging for little kids",
         ),
     }

@@ -51,14 +51,14 @@ Short rate limits (429) are retried automatically. A daily limit stops the scrip
 | Post-process | `ffmpeg` loudness-normalizes to mono, 24 kHz, 64 kbps MP3 |
 | Output | `assets/audio/mp3/*.mp3` + base64 manifest `assets/audio/voices.json` |
 
-## Clip keys (119 total)
+## Clip keys (151 total)
 | Key | Said when |
 |-----|-----------|
-| `intro`, `intro_5` | Round starts / tapping Dino (1–10 or 1–5) |
-| `win`, `win_5` | Round completed |
-| `num_1`…`num_10` | Re-tapping an already-completed number |
-| `correct_1`…`correct_10` | Correct tap, e.g. "Three! Correct!" |
-| `wrong_1`…`wrong_10` | Wrong tap, e.g. "No, three isn't next!" |
+| `intro_5`, `intro`, `intro_20` | Round starts / tapping Dino (1–5, 1–10 or 1–20) |
+| `win_5`, `win`, `win_20` | Round completed |
+| `num_1`…`num_20` | Re-tapping an already-completed number |
+| `correct_1`…`correct_20` | Correct tap, e.g. "Three! Correct!" |
+| `wrong_1`…`wrong_20` | Wrong tap, e.g. "No, three isn't next!" |
 | `menu_home`, `menu_levels` | Home page and level picker, e.g. "Pick a level!" |
 | `letters_find`, `letters_yes`, `letters_new`, `letters_win`, `letters_explore` | Letters lesson phrases |
 | `letter_a`…`letter_z` | Letter name, e.g. "That's M!" |
@@ -87,4 +87,4 @@ Running without `--only-missing` overwrites your recordings.
 
 ## Changing other lines
 Edit `build_lines()` in the script, delete the MP3s you changed, then run `--only-missing` and rebuild.
-If a clip key is missing, the game falls back automatically (`correct_N` → `num_N`, `intro_5` → `intro`, `win_5` → `win`).
+If a clip key is missing, the game falls back automatically (`correct_N` → `num_N`, `intro_5` → `intro`, `win_5` → `win`). A line with no clip at all, such as 11 to 20 before their clips are made, shows its caption with no voice and the game carries on.

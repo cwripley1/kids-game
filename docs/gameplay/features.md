@@ -4,19 +4,30 @@ Source: [`src/template.html`](../../src/template.html). Dino talks and lip-syncs
 
 ## Screens
 - **Home:** pick **Numbers** or **Letters**. The game always opens here.
+- **Number levels:** count 1 to 5, 1 to 10 or 1 to 20.
 - **Letter levels:** pick level 1 to 5, or Free Play.
 - **Home** and **Levels** buttons above the game lead back at any time.
 
 ## Numbers defaults (tuned for a 3-year-old)
 | Feature | Default | Control |
 |---------|---------|---------|
-| Range | `1–5` big tiles (3 + 2 layout) | `1–5` / `1–10` button |
+| Range | Level 1: `1–5` big tiles (3 + 2 layout). Level 2: `1–10`. Level 3: `1–20` (4 rows of 5) | Number levels menu |
 | Order | In Order | `Mode: In Order` / `Mode: Shuffled` |
 | Counting dots | Always shown under each number (grouped in rows of up to 5) | n/a |
 | Glow hint | Next number softly glows | `Hint: On` / `Hint: Off` |
 | Auto-hint | With hints off, the glow appears after 2 wrong taps in a row | n/a |
 | Music | Background tune on | `Music: On` / `Music: Off` |
 | Voice | Dino speaks | `Voice: On` / `Voice: Muted` |
+
+## Number levels
+| Level | Counts | Voice |
+|-------|--------|-------|
+| 1 | 1 to 5 | Dino says every number |
+| 2 | 1 to 10 | Dino says every number |
+| 3 | 1 to 20 | Dino says 1 to 10. 11 to 20 show their caption with no voice until their clips are made |
+
+- The first level not yet finished has an orange border. Finished levels show a star.
+- After a win, **Next Level** moves up to the next count. Progress is saved on the device.
 
 ## Feedback
 - **Correct tap:** tile turns green with a star, Dino says "Three! Correct!"

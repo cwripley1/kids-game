@@ -465,6 +465,12 @@
       transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
 
+    .progress-dots.is-many .progress-dot {
+      width: 20px;
+      height: 20px;
+      font-size: 0.62rem;
+    }
+
     .progress-dot.is-done {
       background: var(--emerald-500);
       color: #ffffff;
@@ -542,6 +548,30 @@
 
     .number-grid.is-range-5 .tile-num {
       font-size: clamp(2.1rem, 8.5vw, 3.15rem);
+    }
+
+    /* 1 to 20: four rows of five, smaller dots */
+    .number-grid.is-range-20 {
+      gap: 10px;
+    }
+
+    .number-grid.is-range-20 .num-tile {
+      aspect-ratio: auto;
+      gap: 4px;
+    }
+
+    .number-grid.is-range-20 .tile-num {
+      font-size: clamp(1.3rem, 5.5vw, 2rem);
+    }
+
+    .number-grid.is-range-20 .tile-dots,
+    .number-grid.is-range-20 .tile-dot-row {
+      gap: 3px;
+    }
+
+    .number-grid.is-range-20 .count-dot {
+      width: 7px;
+      height: 7px;
     }
 
     /* Letters lesson: 3 big choices, or the whole alphabet in free play */
@@ -952,6 +982,25 @@
         gap: 12px;
       }
 
+      .number-grid.is-range-20 {
+        gap: 6px;
+      }
+
+      .number-grid.is-range-20 .num-tile {
+        min-height: 64px;
+      }
+
+      .number-grid.is-range-20 .count-dot {
+        width: 5px;
+        height: 5px;
+      }
+
+      .progress-dots.is-many .progress-dot {
+        width: 16px;
+        height: 16px;
+        font-size: 0.56rem;
+      }
+
       .num-tile {
         min-height: 70px;
         gap: 4px;
@@ -1026,15 +1075,6 @@
       </div>
 
       <div class="controls">
-        <button
-          id="range-toggle"
-          type="button"
-          class="ctrl-btn"
-          title="Switch between 1–5 starter level and 1–10"
-        >
-          1–5
-        </button>
-
         <button
           id="mode-toggle"
           type="button"
@@ -1467,7 +1507,6 @@
     const victoryBanner = document.getElementById('victory-banner');
     const victoryTitle = document.getElementById('victory-title');
     const confettiLayer = document.getElementById('confetti-layer');
-    const rangeToggle = document.getElementById('range-toggle');
     const modeToggle = document.getElementById('mode-toggle');
     const hintToggle = document.getElementById('hint-toggle');
     const musicToggle = document.getElementById('music-toggle');
@@ -1829,6 +1868,15 @@
 
       setDinoMood(mood);
 
+      if (soundEnabled && !PIPER_VOICES[clipKey]) {
+        setTimeout(() => {
+          if (mySeq !== speechSeqId) return;
+          finishVisualSpeech(mySeq);
+          if (onDone) onDone();
+        }, 700);
+        return;
+      }
+
       if (!soundEnabled) {
         const estMs = Math.max(700, captionText.length * 48);
         startLipSyncLoop(mySeq, null, estMs);
@@ -1927,11 +1975,16 @@
       brandSub.textContent = `Tap numbers 1 to ${maxNumber} in order`;
       progressTotal.textContent = String(maxNumber);
       victoryTitle.textContent = `Yay! You counted 1 to ${maxNumber}!`;
-      rangeToggle.textContent = maxNumber === 5 ? '1–5' : '1–10';
       numberGrid.classList.toggle('is-range-5', maxNumber === 5);
-      footerTipKbd.innerHTML = maxNumber === 5
-        ? 'Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>5</kbd>.'
-        : 'Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>9</kbd> &amp; <kbd>0</kbd> (for 10).';
+      numberGrid.classList.toggle('is-range-20', maxNumber === 20);
+      progressDots.classList.toggle('is-many', maxNumber > 10);
+      if (maxNumber === 5) {
+        footerTipKbd.innerHTML = 'Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>5</kbd>.';
+      } else if (maxNumber === 10) {
+        footerTipKbd.innerHTML = 'Tip: Tap any block or press keys <kbd>1</kbd>–<kbd>9</kbd> &amp; <kbd>0</kbd> (for 10).';
+      } else {
+        footerTipKbd.textContent = `Tip: Tap the blocks in order, 1 to ${maxNumber}.`;
+      }
     }
 
     function renderProgress() {
@@ -1978,7 +2031,7 @@
       const container = document.createElement('div');
       container.className = 'tile-dots';
       container.setAttribute('aria-hidden', 'true');
-      const rows = DOT_ROWS[n] || [n];
+      const rows = DOT_ROWS[n] || Array.from({ length: Math.ceil(n / 5) }, (_, i) => Math.min(5, n - i * 5));
       for (const count of rows) {
         const row = document.createElement('div');
         row.className = 'tile-dot-row';
@@ -2071,6 +2124,9 @@
           caption: "Hi! I'm Dino! Tap the numbers in order, from 1 to 5!",
         };
       }
+      if (maxNumber === 20) {
+        return { clip: 'intro_20', caption: "Hi! I'm Dino! Tap the numbers in order, from 1 to 20!" };
+      }
       return {
         clip: 'intro',
         caption: "Hi! I'm Dino! Tap the numbers in order, from 1 to 10!",
@@ -2083,6 +2139,9 @@
           clip: resolveClipKey('win_5', 'win'),
           caption: 'Yay! You did it! One through five! Great job!',
         };
+      }
+      if (maxNumber === 20) {
+        return { clip: 'win_20', caption: 'Yay! You did it! One through twenty! Great job!' };
       }
       return {
         clip: 'win',
@@ -2126,6 +2185,7 @@
             mood: 'happy',
             bubbleTone: 'win',
             onDone: () => {
+              finishNumberLevel();
               victoryBanner.classList.remove('is-hidden');
               launchConfetti();
               dinoSpeak(winLine.clip, winLine.caption, {
@@ -2169,6 +2229,7 @@
       autoHintActive = false;
       completed = new Set();
       roundFinished = false;
+      nextLevelBtn.hidden = true;
       updateRangeUI();
       tileOrder = buildTileOrder();
       victoryBanner.classList.add('is-hidden');
@@ -2396,7 +2457,8 @@
         ? 'Free Play: tap any letter to hear it'
         : `Level ${letterProgress.level}: ${levelLetters().length} letters`;
       progressDots.parentElement.hidden = letterFreePlay;
-      numberGrid.classList.remove('is-range-5');
+      numberGrid.classList.remove('is-range-5', 'is-range-20');
+      progressDots.classList.remove('is-many');
       numberGrid.classList.toggle('is-letters', !letterFreePlay);
       numberGrid.classList.toggle('is-alphabet', letterFreePlay);
       footerTipKbd.textContent = 'Tip: Tap a letter or press its key.';
@@ -2529,8 +2591,8 @@
       hearDinoBtn.hidden = !inGame && !PIPER_VOICES[MENU_LINES[screen].clip];
       newRoundBtn.hidden = !inGame;
       gameNav.hidden = screen === 'home';
-      levelsBtn.hidden = !(inGame && isLetters);
-      for (const btn of [rangeToggle, modeToggle, hintToggle]) btn.hidden = !inGame || isLetters;
+      levelsBtn.hidden = !inGame;
+      for (const btn of [modeToggle, hintToggle]) btn.hidden = !inGame || isLetters;
       nextLevelBtn.hidden = true;
       if (!inGame) victoryBanner.classList.add('is-hidden');
       window.scrollTo(0, 0);
@@ -2542,7 +2604,7 @@
       brandTitle.textContent = "Dino's Games";
       brandSub.textContent = 'Numbers and letters';
       dinoCaption.textContent = MENU_LINES.home.caption;
-      addMenuCard('Play Numbers', [['menu-art', '123'], ['menu-title', 'Numbers']], startNumbers);
+      addMenuCard('Play Numbers', [['menu-art', '123'], ['menu-title', 'Numbers']], showNumberLevels);
       if (lettersReady) addMenuCard('Play Letters', [['menu-art', 'abc'], ['menu-title', 'Letters']], showLevels);
     }
 
@@ -2579,7 +2641,59 @@
       if (PIPER_VOICES.menu_levels) sayMenuLine();
     }
 
-    function startNumbers() {
+    // --- Numbers levels ---
+    const NUMBER_LEVELS = [5, 10, 20]; // Count from 1 up to this number.
+    const NUMBER_SAVE_KEY = 'dino-numbers-v1';
+    let numberProgress = loadNumberProgress();
+
+    function loadNumberProgress() {
+      const fresh = { level: 1, done: [] };
+      try {
+        const saved = JSON.parse(localStorage.getItem(NUMBER_SAVE_KEY));
+        if (!saved) return fresh;
+        if (NUMBER_LEVELS[saved.level - 1]) fresh.level = saved.level;
+        if (Array.isArray(saved.done)) fresh.done = saved.done.filter((n) => NUMBER_LEVELS.includes(n));
+      } catch (_) {}
+      return fresh;
+    }
+
+    function saveNumberProgress() {
+      try {
+        localStorage.setItem(NUMBER_SAVE_KEY, JSON.stringify(numberProgress));
+      } catch (_) {}
+    }
+
+    function finishNumberLevel() {
+      if (!numberProgress.done.includes(maxNumber)) numberProgress.done.push(maxNumber);
+      saveNumberProgress();
+      nextLevelBtn.hidden = numberProgress.level >= NUMBER_LEVELS.length;
+    }
+
+    function showNumberLevels() {
+      lesson = 'numbers';
+      showScreen('levels');
+      brandBadge.textContent = '1';
+      brandTitle.textContent = "Dino's Counting Lesson";
+      brandSub.textContent = 'Each level counts higher';
+      dinoCaption.textContent = MENU_LINES.levels.caption;
+      const nextUp = NUMBER_LEVELS.findIndex((top) => !numberProgress.done.includes(top)) + 1;
+      NUMBER_LEVELS.forEach((top, i) => {
+        const level = i + 1;
+        const done = numberProgress.done.includes(top);
+        const card = addMenuCard(`Level ${level}, count 1 to ${top}${done ? ', done' : ''}`, [
+          ['menu-title', `Level ${level}`],
+          ['menu-art', `1–${top}`],
+          ['menu-note', done ? `★ Counted to ${top}!` : `Count 1 to ${top}`],
+        ], () => startNumberLevel(level));
+        card.classList.toggle('is-next', level === nextUp);
+      });
+      if (PIPER_VOICES.menu_levels) sayMenuLine();
+    }
+
+    function startNumberLevel(level) {
+      numberProgress.level = level;
+      saveNumberProgress();
+      maxNumber = NUMBER_LEVELS[level - 1];
       lesson = 'numbers';
       showScreen('game');
       brandTitle.textContent = "Dino's Counting Lesson";
@@ -2607,12 +2721,10 @@
       showHome();
       if (PIPER_VOICES.menu_home) sayMenuLine();
     });
-    levelsBtn.addEventListener('click', showLevels);
-    bindInstantTap(nextLevelBtn, () => startLevel(letterProgress.level + 1));
-
-    rangeToggle.addEventListener('click', () => {
-      maxNumber = maxNumber === 5 ? 10 : 5;
-      startNewRound(false);
+    levelsBtn.addEventListener('click', () => (lesson === 'letters' ? showLevels() : showNumberLevels()));
+    bindInstantTap(nextLevelBtn, () => {
+      if (lesson === 'letters') startLevel(letterProgress.level + 1);
+      else startNumberLevel(numberProgress.level + 1);
     });
 
     modeToggle.addEventListener('click', () => {
