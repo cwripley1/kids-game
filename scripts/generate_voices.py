@@ -151,6 +151,36 @@ def build_lines() -> dict[str, tuple[str, str]]:
             sound,
             LETTER_SOUND_STYLES.get(letter, LETTER_SOUND_STYLE),
         )
+
+    # Sight Words V1 starter pack (8 sight words + 5 short nouns across 5 sentences)
+    lines["sight_intro"] = ("Tap the sight word in the sentence!", phrase_style)
+    lines["sight_win"] = ("Yay! You read all the sight words! Great job!", phrase_style)
+    sight_words = ["i", "a", "the", "see", "is", "can", "go", "on"]
+    sentence_words = sight_words + ["cat", "dog", "big", "bug", "hat"]
+    for word in sentence_words:
+        spoken = "I" if word == "i" else word
+        lines[f"word_{word}"] = (
+            f"{spoken}",
+            "bright, warm, crisp, and clear, reading a single word aloud for a four-year-old",
+        )
+    for word in sight_words:
+        spoken = "I" if word == "i" else word
+        lines[f"find_word_{word}"] = (
+            f"Tap the word {spoken}!",
+            "cheerful, clear, and encouraging for little kids",
+        )
+    sight_sentences = [
+        (1, "I see a cat."),
+        (2, "I see a dog."),
+        (3, "The cat is big."),
+        (4, "The dog can go."),
+        (5, "A bug is on the hat."),
+    ]
+    for idx, text in sight_sentences:
+        lines[f"sent_{idx}"] = (
+            text,
+            "warm, slow, clear, and joyful, reading a short sentence aloud for a beginning reader",
+        )
     return lines
 
 

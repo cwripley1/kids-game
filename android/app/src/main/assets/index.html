@@ -653,6 +653,74 @@
       font-size: 2.5rem;
     }
 
+    /* Sight Words lesson: clickable words arranged as a natural sentence */
+    .number-grid.is-sight-words {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 4px;
+    }
+
+    .word-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      min-height: 76px;
+      padding: 14px 24px;
+      border-radius: 20px;
+      font-size: clamp(1.9rem, 7vw, 2.85rem);
+      font-weight: 700;
+      line-height: 1.1;
+      cursor: pointer;
+      color: #1e3a2f;
+      background: linear-gradient(180deg, #ffffff 0%, #fff8eb 100%);
+      border: 3px solid #e2d5b8;
+      box-shadow: 0 6px 0 #d4c29d, 0 10px 18px rgba(30, 58, 47, 0.12);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background 0.2s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+
+    .word-tile:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .word-tile.tile-done {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 6px 0 #15803d, 0 10px 20px rgba(22, 163, 74, 0.28);
+    }
+
+    .word-tile.is-reading {
+      transform: translateY(-4px) scale(1.08);
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+      border-color: #ca8a04;
+      color: #1e3a2f;
+      box-shadow: 0 8px 0 #ca8a04, 0 12px 24px rgba(234, 179, 8, 0.35);
+    }
+
+    .word-tile.tile-done.is-reading {
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+      border-color: #166534;
+      color: #ffffff;
+      box-shadow: 0 8px 0 #166534, 0 12px 24px rgba(22, 163, 74, 0.4);
+    }
+
+    .sentence-period {
+      font-size: clamp(2rem, 7vw, 2.85rem);
+      font-weight: 700;
+      color: var(--ink);
+      margin-left: -6px;
+      align-self: flex-end;
+      padding-bottom: 10px;
+      user-select: none;
+    }
+
     /* Counting Dots under each number */
     .tile-dots {
       display: flex;
@@ -2289,6 +2357,10 @@
         startLetterRound();
         return;
       }
+      if (lesson === 'sight') {
+        startSightRound();
+        return;
+      }
       stopCurrentSpeech();
       expectedNumber = 1;
       wrongStreak = 0;
@@ -2320,6 +2392,10 @@
       }
       if (lesson === 'letters') {
         repeatLetterPrompt();
+        return;
+      }
+      if (lesson === 'sight') {
+        repeatSightPrompt();
         return;
       }
       if (roundFinished) {
@@ -2835,6 +2911,226 @@
       }
     }
 
+    // --- Sight Words V1 Lesson (8 sight words + 5 nouns across 5 sentences) ---
+    const SIGHT_WORDS = ['i', 'a', 'the', 'see', 'is', 'can', 'go', 'on'];
+    const SIGHT_SENTENCES = [
+      { id: 1, words: ['I', 'see', 'a', 'cat'], targets: ['i', 'see', 'a'], noun: 'cat' },
+      { id: 2, words: ['I', 'see', 'a', 'dog'], targets: ['i', 'see', 'a'], noun: 'dog' },
+      { id: 3, words: ['The', 'cat', 'is', 'big'], targets: ['the', 'is'], noun: 'big' },
+      { id: 4, words: ['The', 'dog', 'can', 'go'], targets: ['the', 'can', 'go'], noun: 'dog' },
+      { id: 5, words: ['A', 'bug', 'is', 'on', 'the', 'hat'], targets: ['a', 'is', 'on', 'the'], noun: 'hat' },
+    ];
+    const SIGHT_ROUNDS = [
+      { sentenceIdx: 0, target: 'i' },
+      { sentenceIdx: 0, target: 'see' },
+      { sentenceIdx: 1, target: 'a' },
+      { sentenceIdx: 2, target: 'the' },
+      { sentenceIdx: 2, target: 'is' },
+      { sentenceIdx: 3, target: 'can' },
+      { sentenceIdx: 3, target: 'go' },
+      { sentenceIdx: 4, target: 'on' },
+    ];
+    let sightIndex = 0;
+    let sightLocked = false;
+    let sightReadSeq = 0;
+
+    function currentSightItem() {
+      const round = SIGHT_ROUNDS[sightIndex];
+      if (!round) return null;
+      return { sentence: SIGHT_SENTENCES[round.sentenceIdx], target: round.target };
+    }
+
+    function sightDisplayWord(word) {
+      return word === 'i' ? 'I' : word;
+    }
+
+    function sightPromptCaption(target) {
+      return `Tap the word "${sightDisplayWord(target)}"!`;
+    }
+
+    function sightFindClips(target) {
+      const key = `find_word_${target}`;
+      return PIPER_VOICES[key] ? [key] : ['sight_intro'];
+    }
+
+    function clearSightReadingHighlight() {
+      sightReadSeq++;
+      numberGrid.querySelectorAll('.word-tile.is-reading').forEach((el) => el.classList.remove('is-reading'));
+    }
+
+    function renderSightProgress() {
+      progressCount.textContent = String(sightIndex);
+      progressTotal.textContent = String(SIGHT_ROUNDS.length);
+      progressDots.innerHTML = '';
+      for (let i = 0; i < SIGHT_ROUNDS.length; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'progress-dot' + (i < sightIndex ? ' is-done' : i === sightIndex ? ' is-next' : '');
+        dot.textContent = '★';
+        progressDots.appendChild(dot);
+      }
+    }
+
+    function renderSightSentence(sentence) {
+      numberGrid.innerHTML = '';
+      sentence.words.forEach((word, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `word-tile-${idx}`;
+        btn.className = 'word-tile';
+        btn.dataset.word = word.toLowerCase();
+        btn.textContent = word;
+        btn.setAttribute('aria-label', word);
+        btn.addEventListener('animationend', () => btn.classList.remove('tile-wrong', 'tile-pop'));
+        bindInstantTap(btn, () => handleSightWordTap(word, btn, sentence));
+        numberGrid.appendChild(btn);
+      });
+      const period = document.createElement('span');
+      period.className = 'sentence-period';
+      period.textContent = '.';
+      period.setAttribute('aria-hidden', 'true');
+      numberGrid.appendChild(period);
+    }
+
+    function showSightQuestion() {
+      clearSightReadingHighlight();
+      hideLetterPicture();
+      const item = currentSightItem();
+      if (!item) {
+        finishSightRound();
+        return;
+      }
+      sightLocked = false;
+      renderSightProgress();
+      renderSightSentence(item.sentence);
+      speakSequence(sightFindClips(item.target), sightPromptCaption(item.target));
+    }
+
+    function repeatSightPrompt() {
+      if (roundFinished) {
+        launchConfetti();
+        speakSequence(['sight_win'], 'Yay! You read all the sentences! Great job!', { mood: 'happy', bubbleTone: 'win' });
+        return;
+      }
+      const item = currentSightItem();
+      if (item && !sightLocked) {
+        speakSequence(sightFindClips(item.target), sightPromptCaption(item.target));
+      }
+    }
+
+    function readSentenceAloud(sentence, onComplete) {
+      const myReadSeq = ++sightReadSeq;
+      const wordBtns = Array.from(numberGrid.querySelectorAll('.word-tile'));
+      const fullText = `${sentence.words.join(' ')}.`;
+
+      function step(i) {
+        if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
+        wordBtns.forEach((b) => b.classList.remove('is-reading'));
+        if (i >= wordBtns.length) {
+          if (onComplete) onComplete();
+          return;
+        }
+        const btn = wordBtns[i];
+        btn.classList.add('is-reading');
+        const clipKey = `word_${sentence.words[i].toLowerCase()}`;
+        dinoSpeak(clipKey, fullText, {
+          mood: 'happy',
+          bubbleTone: 'win',
+          onDone: () => step(i + 1),
+        });
+      }
+
+      step(0);
+    }
+
+    // Hook for optional cartoon reward picture (filled in by cartoon reward PR).
+    function onSightWordCorrect(_item) {}
+
+    function handleSightWordTap(word, btn, sentence) {
+      ensureAudioContext();
+      if (sightLocked || roundFinished) return;
+      const item = currentSightItem();
+      if (!item) return;
+
+      btn.classList.remove('tile-wrong', 'tile-pop');
+      void btn.offsetWidth;
+
+      const tapped = word.toLowerCase();
+      if (tapped === item.target) {
+        sightLocked = true;
+        playMiniChime(true);
+        btn.classList.remove('tile-hint');
+        btn.classList.add('tile-done', 'tile-pop');
+        onSightWordCorrect(item);
+        const fullText = `${sentence.words.join(' ')}.`;
+        dinoCaption.textContent = fullText;
+        readSentenceAloud(sentence, () => {
+          sightIndex++;
+          renderSightProgress();
+          showSightQuestion();
+        });
+        return;
+      }
+
+      playMiniChime(false);
+      btn.classList.add('tile-wrong');
+      numberGrid.querySelectorAll('.word-tile').forEach((el) => {
+        if (el.dataset.word === item.target) el.classList.add('tile-hint');
+      });
+      const wrongClip = `word_${tapped}`;
+      const clips = PIPER_VOICES[wrongClip]
+        ? [wrongClip, ...sightFindClips(item.target)]
+        : sightFindClips(item.target);
+      speakSequence(clips, `That's "${word}". ${sightPromptCaption(item.target)}`, { mood: 'oops' });
+    }
+
+    function startSightRound() {
+      stopCurrentSpeech();
+      clearSightReadingHighlight();
+      setDinoMood('neutral');
+      victoryBanner.classList.add('is-hidden');
+      roundFinished = false;
+      sightIndex = 0;
+      sightLocked = false;
+      brandTitle.textContent = "Dino's Sight Words";
+      brandBadge.textContent = 'I';
+      brandSub.textContent = 'Tap the sight word in the sentence';
+      progressDots.parentElement.hidden = false;
+      progressDots.classList.remove('is-many');
+      numberGrid.classList.remove('is-range-5', 'is-range-20', 'is-letters', 'is-alphabet');
+      numberGrid.classList.add('is-sight-words');
+      footerTipKbd.textContent = 'Tip: Tap the sight word, then listen to the whole sentence!';
+      showSightQuestion();
+    }
+
+    function finishSightRound() {
+      sightLocked = false;
+      roundFinished = true;
+      hideLetterPicture();
+      renderSightProgress();
+      victoryTitle.textContent = 'Yay! You read all the sight words!';
+      victorySub.textContent = '8 sight words and 5 sentences — awesome reading!';
+      nextLevelBtn.hidden = true;
+      victoryBanner.classList.remove('is-hidden');
+      repeatSightPrompt();
+    }
+
+    function startSightWords() {
+      lesson = 'sight';
+      showScreen('game');
+      startSightRound();
+    }
+
+    function handleSightSoundToggle() {
+      const item = currentSightItem();
+      if (sightLocked && item && !roundFinished) {
+        sightIndex++;
+        renderSightProgress();
+        showSightQuestion();
+      } else if (item && !roundFinished) {
+        dinoCaption.textContent = sightPromptCaption(item.target);
+      }
+    }
+
     // --- Home page and level picker ---
     function addMenuCard(label, parts, onTap) {
       const card = document.createElement('button');
@@ -2868,6 +3164,7 @@
 
     function showScreen(name) {
       stopCurrentSpeech();
+      clearSightReadingHighlight();
       setDinoMood('neutral');
       speechBubble.classList.remove('tone-wrong', 'tone-win');
       confettiLayer.innerHTML = '';
@@ -2875,17 +3172,19 @@
       hideLetterPicture();
       const inGame = screen === 'game';
       const isLetters = lesson === 'letters';
+      const isSight = lesson === 'sight';
       menuGrid.hidden = inGame;
       menuGrid.innerHTML = '';
       menuGrid.classList.toggle('is-levels', screen === 'levels');
       numberGrid.hidden = !inGame;
+      if (!isSight) numberGrid.classList.remove('is-sight-words');
       progressDots.parentElement.hidden = !inGame;
       footerTipKbd.hidden = !inGame;
       hearDinoBtn.hidden = !inGame && !PIPER_VOICES[MENU_LINES[screen].clip];
       newRoundBtn.hidden = !inGame;
       gameNav.hidden = screen === 'home';
-      levelsBtn.hidden = !inGame;
-      for (const btn of [modeToggle, hintToggle]) btn.hidden = !inGame || isLetters;
+      levelsBtn.hidden = !inGame || isSight;
+      for (const btn of [modeToggle, hintToggle]) btn.hidden = !inGame || isLetters || isSight;
       nextLevelBtn.hidden = true;
       if (!inGame) victoryBanner.classList.add('is-hidden');
       window.scrollTo(0, 0);
@@ -2895,10 +3194,11 @@
       showScreen('home');
       brandBadge.textContent = '★';
       brandTitle.textContent = "Dino's Games";
-      brandSub.textContent = 'Numbers and letters';
+      brandSub.textContent = 'Numbers, letters, and sight words';
       dinoCaption.textContent = MENU_LINES.home.caption;
       addMenuCard('Play Numbers', [['menu-art', '123'], ['menu-title', 'Numbers']], showNumberLevels);
       if (lettersReady) addMenuCard('Play Letters', [['menu-art', 'abc'], ['menu-title', 'Letters']], showLevels);
+      addMenuCard('Play Sight Words', [['menu-art', 'see'], ['menu-title', 'Sight Words']], startSightWords);
     }
 
     function showLevels() {
@@ -3051,6 +3351,7 @@
       soundToggle.classList.toggle('is-voice', soundEnabled);
       if (!soundEnabled) stopCurrentSpeech();
       if (screen === 'game' && lesson === 'letters') handleLetterSoundToggle();
+      if (screen === 'game' && lesson === 'sight') handleSightSoundToggle();
     });
 
     // Start the background kids tune automatically on the first tap/click/key gesture
