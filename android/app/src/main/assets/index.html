@@ -3516,7 +3516,19 @@
 
     renderMouth(0);
     scheduleBlink();
-    showHome();
+    const initialLesson = (
+      new URLSearchParams(window.location.search).get('lesson') ||
+      window.location.hash.slice(1)
+    ).toLowerCase();
+    if (initialLesson === 'sight' || initialLesson === 'sight-words' || initialLesson === 'sightwords') {
+      startSightWords();
+    } else if (initialLesson === 'letters' && lettersReady) {
+      showLevels();
+    } else if (initialLesson === 'numbers') {
+      showNumberLevels();
+    } else {
+      showHome();
+    }
   </script>
 </body>
 </html>
