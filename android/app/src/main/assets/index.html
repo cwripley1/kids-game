@@ -3017,16 +3017,59 @@
       }
     }
 
+    const SIGHT_SENTENCE_MS = {
+      1: 2150,
+      2: 2230,
+      3: 2170,
+      4: 1860,
+      5: 3480,
+    };
+
     function readSentenceAloud(sentence, onComplete) {
       const myReadSeq = ++sightReadSeq;
       const wordBtns = Array.from(numberGrid.querySelectorAll('.word-tile'));
       const fullText = `${sentence.words.join(' ')}.`;
+      const sentKey = `sent_${sentence.id}`;
+      const afterPauseMs = 950;
 
+      if (PIPER_VOICES[sentKey]) {
+        const totalMs = SIGHT_SENTENCE_MS[sentence.id] || Math.max(2000, wordBtns.length * 600);
+        const perWordMs = Math.round(totalMs / Math.max(1, wordBtns.length));
+        let idx = 0;
+        function tickHighlight() {
+          if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
+          wordBtns.forEach((b) => b.classList.remove('is-reading'));
+          if (idx < wordBtns.length) {
+            wordBtns[idx].classList.add('is-reading');
+            idx++;
+            setTimeout(tickHighlight, perWordMs);
+          }
+        }
+        tickHighlight();
+        dinoSpeak(sentKey, fullText, {
+          mood: 'happy',
+          bubbleTone: 'win',
+          onDone: () => {
+            if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
+            wordBtns.forEach((b) => b.classList.remove('is-reading'));
+            setTimeout(() => {
+              if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
+              if (onComplete) onComplete();
+            }, afterPauseMs);
+          },
+        });
+        return;
+      }
+
+      const wordPauseMs = 450;
       function step(i) {
         if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
         wordBtns.forEach((b) => b.classList.remove('is-reading'));
         if (i >= wordBtns.length) {
-          if (onComplete) onComplete();
+          setTimeout(() => {
+            if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
+            if (onComplete) onComplete();
+          }, afterPauseMs);
           return;
         }
         const btn = wordBtns[i];
@@ -3035,7 +3078,10 @@
         dinoSpeak(clipKey, fullText, {
           mood: 'happy',
           bubbleTone: 'win',
-          onDone: () => step(i + 1),
+          onDone: () => {
+            if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
+            setTimeout(() => step(i + 1), wordPauseMs);
+          },
         });
       }
 
@@ -3470,7 +3516,19 @@
 
     renderMouth(0);
     scheduleBlink();
-    showHome();
+    const initialLesson = (
+      new URLSearchParams(window.location.search).get('lesson') ||
+      window.location.hash.slice(1)
+    ).toLowerCase();
+    if (initialLesson === 'sight' || initialLesson === 'sight-words' || initialLesson === 'sightwords') {
+      startSightWords();
+    } else if (initialLesson === 'letters' && lettersReady) {
+      showLevels();
+    } else if (initialLesson === 'numbers') {
+      showNumberLevels();
+    } else {
+      showHome();
+    }
   </script>
 </body>
 </html>
