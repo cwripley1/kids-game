@@ -159,16 +159,26 @@ def build_lines() -> dict[str, tuple[str, str]]:
     sentence_words = sight_words + ["cat", "dog", "big", "bug", "hat"]
     for word in sentence_words:
         spoken = "I" if word == "i" else word
-        lines[f"word_{word}"] = (
-            f"{spoken}",
-            "bright, warm, crisp, and clear, reading a single word aloud for a four-year-old",
-        )
+        style = "bright, warm, crisp, and clear, reading a single word aloud for a four-year-old"
+        if word == "a":
+            spoken = "uh"
+            style = (
+                "American English, warm, crisp, and clear: say the indefinite article 'a' "
+                "as the relaxed short schwa sound 'uh' (/ə/), exactly as in 'a cat' and 'a dog', "
+                "never the letter name 'ay' (/eɪ/)"
+            )
+        lines[f"word_{word}"] = (spoken, style)
     for word in sight_words:
         spoken = "I" if word == "i" else word
-        lines[f"find_word_{word}"] = (
-            f"Tap the word {spoken}!",
-            "cheerful, clear, and encouraging for little kids",
-        )
+        style = "cheerful, clear, and encouraging for little kids"
+        if word == "a":
+            spoken = "uh"
+            style = (
+                "American English, cheerful, clear, and encouraging for little kids: "
+                "pronounce the final word as the indefinite article 'a' — the relaxed short schwa 'uh' (/ə/), "
+                "exactly as in 'a cat' and 'a dog', never the letter name 'ay' (/eɪ/)"
+            )
+        lines[f"find_word_{word}"] = (f"Tap the word {spoken}!", style)
     sight_sentences = [
         (1, "I see a cat."),
         (2, "I see a dog."),
