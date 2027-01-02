@@ -3042,8 +3042,53 @@
       step(0);
     }
 
-    // Hook for optional cartoon reward picture (filled in by cartoon reward PR).
-    function onSightWordCorrect(_item) {}
+    // Simple cartoon reward pictures shown beside Dino only AFTER the child taps the right sight word.
+    const SIGHT_PICTURES = {
+      1: () => LETTER_PICTURES.c,
+      2: () => LETTER_PICTURES.d,
+      3: () => ['big cat', `
+        <g transform="translate(50 54) scale(1.16) translate(-50 -50)">${LETTER_PICTURES.c[1]}</g>
+        <path d="M12 18 L15 24 L21 27 L15 30 L12 36 L9 30 L3 27 L9 24 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+        <path d="M88 12 L90 17 L95 19 L90 21 L88 26 L86 21 L81 19 L86 17 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>`],
+      4: () => ['dog can go', `
+        <g stroke="#22c55e" stroke-width="4" stroke-linecap="round">
+          <path d="M6 34 H20"/><path d="M4 52 H16"/><path d="M8 70 H22"/>
+        </g>
+        <g transform="translate(10 -2) scale(0.92)">${LETTER_PICTURES.d[1]}</g>
+        <path d="M84 44 L94 52 L84 60" fill="none" stroke="#22c55e" stroke-width="5"/>`],
+      5: () => ['bug on a hat', `
+        <g transform="translate(0 12)">${LETTER_PICTURES.h[1]}</g>
+        <ellipse cx="50" cy="34" rx="14" ry="11" fill="#ef4444"/>
+        <path d="M50 23 V45" stroke="#4a3426" stroke-width="2.5"/>
+        <circle cx="44" cy="31" r="2.2" fill="#4a3426" stroke="none"/>
+        <circle cx="56" cy="31" r="2.2" fill="#4a3426" stroke="none"/>
+        <circle cx="45" cy="39" r="2" fill="#4a3426" stroke="none"/>
+        <circle cx="55" cy="39" r="2" fill="#4a3426" stroke="none"/>
+        <circle cx="50" cy="21" r="6" fill="#4a3426"/>
+        <path d="M46 16 C43 11 40 10 38 11 M54 16 C57 11 60 10 62 11" stroke="#4a3426" stroke-width="2.2"/>
+        <path d="M36 30 L30 28 M35 36 L29 37 M64 30 L70 28 M65 36 L71 37" stroke="#4a3426" stroke-width="2"/>`],
+    };
+
+    function showSightPicture(sentence) {
+      const builder = SIGHT_PICTURES[sentence.id];
+      const [label, art] = builder ? builder() : [];
+      if (!label) {
+        hideLetterPicture();
+        return;
+      }
+      letterPicture.innerHTML =
+        `<svg viewBox="0 0 100 100" fill="none" stroke="#4a3426" stroke-width="3.5" ` +
+        `stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${art}</svg>`;
+      letterPicture.setAttribute('aria-label', `Picture: ${label}`);
+      letterPicture.hidden = false;
+      letterPicture.classList.remove('is-popping');
+      void letterPicture.offsetWidth;
+      letterPicture.classList.add('is-popping');
+    }
+
+    function onSightWordCorrect(item) {
+      showSightPicture(item.sentence);
+    }
 
     function handleSightWordTap(word, btn, sentence) {
       ensureAudioContext();
