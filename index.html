@@ -3021,6 +3021,32 @@
       const myReadSeq = ++sightReadSeq;
       const wordBtns = Array.from(numberGrid.querySelectorAll('.word-tile'));
       const fullText = `${sentence.words.join(' ')}.`;
+      const sentKey = `sent_${sentence.id}`;
+
+      if (PIPER_VOICES[sentKey]) {
+        const highlightMs = 420;
+        let idx = 0;
+        function tickHighlight() {
+          if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
+          wordBtns.forEach((b) => b.classList.remove('is-reading'));
+          if (idx < wordBtns.length) {
+            wordBtns[idx].classList.add('is-reading');
+            idx++;
+            setTimeout(tickHighlight, highlightMs);
+          }
+        }
+        tickHighlight();
+        dinoSpeak(sentKey, fullText, {
+          mood: 'happy',
+          bubbleTone: 'win',
+          onDone: () => {
+            if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
+            wordBtns.forEach((b) => b.classList.remove('is-reading'));
+            if (onComplete) onComplete();
+          },
+        });
+        return;
+      }
 
       function step(i) {
         if (myReadSeq !== sightReadSeq || screen !== 'game' || lesson !== 'sight') return;
