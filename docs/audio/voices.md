@@ -51,7 +51,7 @@ Short rate limits (429) are retried automatically. A daily limit stops the scrip
 | Post-process | `ffmpeg` loudness-normalizes to mono, 24 kHz, 64 kbps MP3 |
 | Output | `assets/audio/mp3/*.mp3` + base64 manifest `assets/audio/voices.json` |
 
-## Clip keys (151 total)
+## Clip keys (179 total)
 | Key | Said when |
 |-----|-----------|
 | `intro_5`, `intro`, `intro_20` | Round starts / tapping Dino (1–5, 1–10 or 1–20) |
@@ -64,6 +64,10 @@ Short rate limits (429) are retried automatically. A daily limit stops the scrip
 | `letter_a`…`letter_z` | Letter name, e.g. "That's M!" |
 | `sound_a`…`sound_z` | Letter sound, e.g. "mmm, mmm, moon!" |
 | `find_a`…`find_z` | Find It prompt, e.g. "Find the letter M!", played before `sound_m` |
+| `sight_intro`, `sight_win` | Sight Words fallback prompt and win cheer |
+| `word_*` | Single words in Sight Words (8 sight words + 5 nouns) |
+| `find_word_*` | Sight Words prompt, e.g. "Tap the word the!" |
+| `sent_1`…`sent_5` | Full Sight Words sentences (ready for future use) |
 
 A right tap in Find It plays `letter_<letter>` ("That's M!"). If a letter has no `find_` clip yet, its prompt falls back to `letters_find` ("Find the letter that says...").
 
